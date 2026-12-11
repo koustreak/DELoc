@@ -19,19 +19,19 @@
     </div>
 
     <!-- Advertisement & Status Footer -->
-    <footer class="h-[24px] flex-shrink-0 bg-[#0b1120] border-t border-sky-500/20 text-slate-300 flex items-center justify-between px-3 text-[10.5px] font-medium tracking-wide z-50">
+    <footer class="h-[24px] flex-shrink-0 bg-[#1e3a5f] border-t border-[#2b4f7d] text-slate-100 flex items-center justify-between px-3 text-[10.5px] font-medium tracking-wide z-50">
       <div class="flex items-center gap-4">
         <div class="flex items-center gap-1.5 hover:text-white transition-colors cursor-default"><Activity class="w-[11px] h-[11px] text-emerald-400" /> Mode: Local</div>
-        <div class="flex items-center gap-1.5 hover:text-white transition-colors cursor-default"><Tag class="w-[11px] h-[11px] text-sky-400" /> v1.0.0</div>
-        <div class="flex items-center gap-1.5 text-slate-400"><User class="w-[11px] h-[11px] text-slate-500" /> Developer: Koushik (Aka Bhootnath)</div>
+        <div class="flex items-center gap-1.5 hover:text-white transition-colors cursor-default"><Tag class="w-[11px] h-[11px] text-sky-300" /> v1.0.0</div>
+        <div class="flex items-center gap-1.5 text-slate-200/90"><User class="w-[11px] h-[11px] text-sky-200/70" /> Developer: Koushik (Aka Bhootnath)</div>
       </div>
       
       <div class="flex items-center gap-3.5">
-        <a href="https://www.linkedin.com/in/koushik-dutta-9797a8209" target="_blank" class="flex items-center gap-1 text-slate-300 hover:text-sky-400 hover:underline transition-all">
-          <Linkedin class="w-[11px] h-[11px] text-sky-400/90" /> LinkedIn
+        <a href="https://www.linkedin.com/in/koushik-dutta-9797a8209" target="_blank" class="flex items-center gap-1 text-slate-100 hover:text-sky-300 hover:underline transition-all">
+          <Linkedin class="w-[11px] h-[11px] text-sky-300" /> LinkedIn
         </a>
-        <a href="https://github.com/koustreak/DELoc" target="_blank" class="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 px-2 py-0.5 rounded transition-all cursor-pointer">
-          <Star class="w-3 h-3 text-amber-300 fill-amber-300" /> <span class="tracking-tight text-slate-100">( hit me a star ) GitHub</span>
+        <a href="https://github.com/koustreak/DELoc" target="_blank" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/15 px-2 py-0.5 rounded transition-all cursor-pointer">
+          <Star class="w-3 h-3 text-amber-300 fill-amber-300" /> <span class="tracking-tight text-white">( hit me a star ) GitHub</span>
         </a>
       </div>
     </footer>

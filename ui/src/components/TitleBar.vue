@@ -381,14 +381,14 @@ onMounted(() => {
 
 <style scoped>
 .titlebar {
-  --titlebar-bg: #0b1120;
+  --titlebar-bg: linear-gradient(90deg, #0b1f3a 0%, #16325c 100%);
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 40px;
   background: var(--titlebar-bg);
-  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.28);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 1px 4px rgba(11, 31, 58, 0.22);
   user-select: none;
   flex-shrink: 0;
   position: relative;
