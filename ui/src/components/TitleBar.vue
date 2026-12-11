@@ -405,10 +405,11 @@ onMounted(() => {
 }
 
 .titlebar-logo {
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
   object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
 .titlebar-title {
