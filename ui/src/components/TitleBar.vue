@@ -381,13 +381,14 @@ onMounted(() => {
 
 <style scoped>
 .titlebar {
-  --titlebar-bg: #f97316;
+  --titlebar-bg: #0b1120;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 40px;
   background: var(--titlebar-bg);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.28);
   user-select: none;
   flex-shrink: 0;
   position: relative;
@@ -407,16 +408,15 @@ onMounted(() => {
 .titlebar-logo {
   width: 30px;
   height: 30px;
-  border-radius: 7px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.35));
 }
 
 .titlebar-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.75);
-  letter-spacing: 0.3px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.5px;
 }
 
 .titlebar-controls {
@@ -434,24 +434,24 @@ onMounted(() => {
   height: 40px;
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(226, 232, 240, 0.7);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 
 .ctrl-btn:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.95);
+  color: #ffffff;
 }
 
 .ctrl-btn.close:hover {
-  background: #e8112a;
-  color: #fff;
+  background: #e11d48;
+  color: #ffffff;
 }
 
 .ctrl-btn.maximise:hover,
 .ctrl-btn.fullscreen:hover {
-  background: rgba(255, 165, 0, 0.15);
-  color: #ff8c00;
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
 }
 </style>
