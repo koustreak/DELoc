@@ -331,6 +331,9 @@ func loadServiceConfigDef(serviceKey string) (*ServiceConfigDef, error) {
 	if !ok && key == "postgres" {
 		cfg, ok = allConfigs["postgresql"]
 	}
+	if !ok && key == "mongo" {
+		cfg, ok = allConfigs["mongodb"]
+	}
 	if !ok {
 		return nil, fmt.Errorf("service '%s' not found in config/services.json", serviceKey)
 	}
@@ -478,13 +481,20 @@ func (s *Service) StartService(serviceName string) (*states.ServiceState, error)
 	}
 
 	containerName := ""
-	image := "postgres:17-alpine"
+	image := ""
 	if state.Config != nil {
 		if c, ok := state.Config["containerName"].(string); ok && c != "" {
 			containerName = c
 		}
 		if img, ok := state.Config["image"].(string); ok && img != "" {
 			image = img
+		}
+	}
+	if image == "" {
+		if name == "mongodb" || name == "mongo" {
+			image = "mongo:8.0"
+		} else {
+			image = "postgres:17-alpine"
 		}
 	}
 	if containerName == "" {
@@ -504,7 +514,11 @@ func (s *Service) StartService(serviceName string) (*states.ServiceState, error)
 
 	port := state.Port
 	if port == 0 {
-		port = 5432
+		if name == "mongodb" || name == "mongo" {
+			port = 27017
+		} else {
+			port = 5432
+		}
 	}
 
 	// 2. Check if host port is already allocated by another container
@@ -547,21 +561,52 @@ func (s *Service) StartService(serviceName string) (*states.ServiceState, error)
 			db = "deloc_db"
 		}
 		dbUser := state.User
-		if dbUser == "" {
-			dbUser = "postgres"
+		dbPass := ""
+		if state.Config != nil {
+			if pw, ok := state.Config["password"].(string); ok && pw != "" {
+				dbPass = pw
+			}
 		}
 
-		args := []string{
-			"run", "-d",
-			"--name", containerName,
-			"--network", "deloc-net",
-			"--network-alias", "deloc-postgres",
-			"-p", fmt.Sprintf("%d:5432", port),
-			"-e", fmt.Sprintf("POSTGRES_DB=%s", db),
-			"-e", fmt.Sprintf("POSTGRES_USER=%s", dbUser),
-			"-e", "POSTGRES_PASSWORD=postgres",
-			"-v", fmt.Sprintf("%s:/var/lib/postgresql/data", hostDataDir),
-			image,
+		var args []string
+		if name == "mongodb" || name == "mongo" {
+			if dbUser == "" {
+				dbUser = "mongo"
+			}
+			if dbPass == "" {
+				dbPass = "mongo"
+			}
+			args = []string{
+				"run", "-d",
+				"--name", containerName,
+				"--network", "deloc-net",
+				"--network-alias", "deloc-mongodb",
+				"-p", fmt.Sprintf("%d:27017", port),
+				"-e", fmt.Sprintf("MONGO_INITDB_ROOT_USERNAME=%s", dbUser),
+				"-e", fmt.Sprintf("MONGO_INITDB_ROOT_PASSWORD=%s", dbPass),
+				"-e", fmt.Sprintf("MONGO_INITDB_DATABASE=%s", db),
+				"-v", fmt.Sprintf("%s:/data/db", hostDataDir),
+				image,
+			}
+		} else {
+			if dbUser == "" {
+				dbUser = "postgres"
+			}
+			if dbPass == "" {
+				dbPass = "postgres"
+			}
+			args = []string{
+				"run", "-d",
+				"--name", containerName,
+				"--network", "deloc-net",
+				"--network-alias", "deloc-postgres",
+				"-p", fmt.Sprintf("%d:5432", port),
+				"-e", fmt.Sprintf("POSTGRES_DB=%s", db),
+				"-e", fmt.Sprintf("POSTGRES_USER=%s", dbUser),
+				"-e", fmt.Sprintf("POSTGRES_PASSWORD=%s", dbPass),
+				"-v", fmt.Sprintf("%s:/var/lib/postgresql/data", hostDataDir),
+				image,
+			}
 		}
 
 		runCmd := exec.Command("docker", args...)
@@ -655,7 +700,7 @@ func (s *Service) DisableService(serviceName string, deleteImage bool) (*states.
 	state, _ := s.store.GetServiceState(name)
 
 	containerName := ""
-	image := "postgres:17-alpine"
+	image := ""
 	if state != nil && state.Config != nil {
 		if c, ok := state.Config["containerName"].(string); ok && c != "" {
 			containerName = c
@@ -927,6 +972,12 @@ func (s *Service) SaveAppSettings(settings states.AppSettings) error {
 		if state.Status != "Running" {
 			state.DataDir = filepath.Join(cleanRoot, "postgres")
 			_ = s.store.SaveServiceState("postgresql", state)
+		}
+	}
+	if state, err := s.store.GetServiceState("mongodb"); err == nil && state != nil {
+		if state.Status != "Running" {
+			state.DataDir = filepath.Join(cleanRoot, "mongodb")
+			_ = s.store.SaveServiceState("mongodb", state)
 		}
 	}
 

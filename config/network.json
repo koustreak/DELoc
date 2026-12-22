@@ -20,6 +20,7 @@
     },
     "service_dns_aliases": {
       "postgresql": "deloc-postgres",
+      "mongodb": "deloc-mongodb",
       "spark": "deloc-spark-master",
       "hdfs": "deloc-hdfs-namenode"
     }

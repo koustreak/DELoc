@@ -714,6 +714,35 @@
                   </div>
                 </div>
 
+                <!-- MongoDB Tuning -->
+                <div v-else-if="selectedService.name === 'MongoDB'" class="space-y-3.5">
+                  <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200/80 space-y-1">
+                      <label class="block text-[11px] font-semibold text-slate-700">Initial Database</label>
+                      <input type="text" v-model="serviceConfigs.MongoDB.dbName" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md bg-white font-mono text-slate-700" />
+                    </div>
+                    <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200/80 space-y-1">
+                      <label class="block text-[11px] font-semibold text-slate-700">Root Username</label>
+                      <input type="text" v-model="serviceConfigs.MongoDB.user" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md bg-white font-mono text-slate-700" />
+                    </div>
+                    <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200/80 space-y-1">
+                      <label class="block text-[11px] font-semibold text-slate-700">Root Password</label>
+                      <input type="text" v-model="serviceConfigs.MongoDB.password" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md bg-white font-mono text-slate-700" />
+                    </div>
+                  </div>
+
+                  <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200/80 grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                      <label class="block text-[11px] font-semibold text-slate-700">Host Port</label>
+                      <input type="number" v-model.number="serviceConfigs.MongoDB.port" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md bg-white font-mono text-slate-700" />
+                    </div>
+                    <div class="space-y-1">
+                      <label class="block text-[11px] font-semibold text-slate-700">Storage Engine</label>
+                      <input type="text" value="WiredTiger (Default)" disabled class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-md bg-slate-100 font-mono text-slate-500" />
+                    </div>
+                  </div>
+                </div>
+
               </div>
 
               <!-- TAB 3: Storage & Mounts (HDFS) -->
@@ -1112,7 +1141,7 @@
               </div>
 
               <!-- Database Credentials & Connection -->
-              <div v-if="detailsService.name === 'PostgreSQL' || detailsService.database">
+              <div v-if="detailsService.name === 'PostgreSQL' || detailsService.name === 'MongoDB' || detailsService.database">
                 <div class="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-2 flex items-center gap-1.5">
                   <Database class="w-3.5 h-3.5 text-blue-600" />
                   <span>Database &amp; Credentials</span>
@@ -1138,9 +1167,9 @@
                   <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
                     <div class="text-[10px] font-medium text-slate-400 uppercase">Username</div>
                     <div class="font-mono font-bold text-slate-800 text-xs mt-0.5 truncate flex items-center justify-between">
-                      <span>{{ detailsService.user || 'postgres' }}</span>
+                      <span>{{ detailsService.user || (detailsService.name === 'MongoDB' ? 'mongo' : 'postgres') }}</span>
                       <button
-                        @click="copyEndpoint(detailsService.user || 'postgres', 'user-copy')"
+                        @click="copyEndpoint(detailsService.user || (detailsService.name === 'MongoDB' ? 'mongo' : 'postgres'), 'user-copy')"
                         class="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
                         title="Copy username"
                       >
@@ -1154,7 +1183,7 @@
                   <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
                     <div class="text-[10px] font-medium text-slate-400 uppercase">Password</div>
                     <div class="font-mono font-bold text-slate-800 text-xs mt-0.5 truncate flex items-center justify-between">
-                      <span>{{ showPassword ? (detailsService.password || 'postgres') : '••••••••' }}</span>
+                      <span>{{ showPassword ? (detailsService.password || (detailsService.name === 'MongoDB' ? 'mongo' : 'postgres')) : '••••••••' }}</span>
                       <div class="flex items-center gap-1">
                         <button
                           @click="showPassword = !showPassword"
@@ -1165,7 +1194,7 @@
                           <Eye v-else class="w-2.5 h-2.5" />
                         </button>
                         <button
-                          @click="copyEndpoint(detailsService.password || 'postgres', 'pw-copy')"
+                          @click="copyEndpoint(detailsService.password || (detailsService.name === 'MongoDB' ? 'mongo' : 'postgres'), 'pw-copy')"
                           class="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
                           title="Copy password"
                         >
@@ -1179,11 +1208,9 @@
 
                 <!-- Connection String -->
                 <div class="p-2 rounded bg-slate-50 border border-slate-200/80 font-mono text-[11px] text-slate-700 flex items-center justify-between">
-                  <span class="truncate">
-                    postgresql://{{ detailsService.user || 'postgres' }}:{{ detailsService.password || 'postgres' }}@localhost:{{ detailsService.endpoints?.[0]?.port || 5432 }}/{{ detailsService.database || 'deloc_db' }}
-                  </span>
+                  <span class="truncate">{{ getConnectionUri(detailsService) }}</span>
                   <button
-                    @click="copyEndpoint('postgresql://' + (detailsService.user || 'postgres') + ':' + (detailsService.password || 'postgres') + '@localhost:' + (detailsService.endpoints?.[0]?.port || 5432) + '/' + (detailsService.database || 'deloc_db'), 'conn-copy')"
+                    @click="copyEndpoint(getConnectionUri(detailsService), 'conn-copy')"
                     class="px-2 py-0.5 text-[10px] bg-white hover:bg-slate-100 text-slate-600 rounded border border-slate-200 flex items-center gap-1 cursor-pointer shrink-0 ml-2"
                     title="Copy connection string"
                   >
@@ -1437,7 +1464,7 @@
                 />
                 <div class="flex flex-col">
                   <span class="text-xs font-semibold text-slate-700">Delete Docker Image</span>
-                  <span class="text-[10.5px] text-slate-500">Remove <code class="font-mono text-slate-600">{{ disableModal.service?.repos?.[0] || 'postgres' }}:{{ disableModal.service?.defaultTag || '17' }}</code> to reclaim disk space</span>
+                  <span class="text-[10.5px] text-slate-500">Remove <code class="font-mono text-slate-600">{{ disableModal.service?.config?.image || ((disableModal.service?.repos?.[0] || 'image') + ':' + (disableModal.service?.defaultTag || 'latest')) }}</code> to reclaim disk space</span>
                 </div>
               </label>
 
@@ -1524,7 +1551,7 @@ const servicesList = ref([
   {
     name: 'PostgreSQL',
     version: 'v17',
-    defaultTag: '17',
+    defaultTag: '17-alpine',
     status: 'Stopped',
     isConfigured: false,
     configType: 'auto',
@@ -1532,7 +1559,7 @@ const servicesList = ref([
     network: 'deloc-net (bridge)',
     description: 'Enterprise-grade relational database and analytical catalog.',
     repos: ['postgres', 'bitnami/postgresql'],
-    volumes: ['deloc_postgres_data:/var/lib/postgresql/data'],
+    volumes: ['~/.deloc/data/postgresql:/var/lib/postgresql/data'],
     environment: [
       'POSTGRES_USER=postgres',
       'POSTGRES_PASSWORD=postgres',
@@ -1540,6 +1567,27 @@ const servicesList = ref([
     ],
     endpoints: [
       { label: 'PostgreSQL', port: 5432, url: 'localhost:5432', type: 'tcp' }
+    ]
+  },
+  {
+    name: 'MongoDB',
+    version: 'v8.0',
+    defaultTag: '8.0',
+    status: 'Stopped',
+    isConfigured: false,
+    configType: 'auto',
+    containerName: 'deloc-mongodb',
+    network: 'deloc-net (bridge)',
+    description: 'Document-oriented NoSQL database for JSON workloads and semi-structured analytics.',
+    repos: ['mongo', 'bitnami/mongodb'],
+    volumes: ['~/.deloc/data/mongodb:/data/db'],
+    environment: [
+      'MONGO_INITDB_ROOT_USERNAME=mongo',
+      'MONGO_INITDB_ROOT_PASSWORD=mongo',
+      'MONGO_INITDB_DATABASE=deloc_db'
+    ],
+    endpoints: [
+      { label: 'MongoDB', port: 27017, url: 'localhost:27017', type: 'tcp' }
     ]
   }
   /*
@@ -1593,6 +1641,10 @@ async function checkServicesState() {
           s.isConfigured = true
           s.status = state.status || 'Stopped'
           s.configType = state.configType || 'auto'
+          s.config = state.config || s.config
+          if (state.database) s.database = state.database
+          if (state.user) s.user = state.user
+          if (state.config?.password) s.password = state.config.password
           if (state.config?.containerName) {
             s.containerName = state.config.containerName
           }
@@ -1602,6 +1654,10 @@ async function checkServicesState() {
           if (state.port && s.endpoints?.[0]) {
             s.endpoints[0].port = state.port
             s.endpoints[0].url = `localhost:${state.port}`
+          }
+          if (state.dataDir) {
+            const mountTarget = s.name === 'MongoDB' ? '/data/db' : '/var/lib/postgresql/data'
+            s.volumes = [`${state.dataDir}:${mountTarget}`]
           }
         } else {
           s.isConfigured = false
@@ -1658,6 +1714,10 @@ async function handleAutoConfigure(service) {
         service.isConfigured = true
         service.status = state.status || 'Stopped'
         service.configType = state.configType || 'auto'
+        service.config = state.config || service.config
+        if (state.database) service.database = state.database
+        if (state.user) service.user = state.user
+        if (state.config?.password) service.password = state.config.password
         if (state.config?.containerName) {
           service.containerName = state.config.containerName
         }
@@ -1667,6 +1727,10 @@ async function handleAutoConfigure(service) {
         if (state.port && service.endpoints?.[0]) {
           service.endpoints[0].port = state.port
           service.endpoints[0].url = `localhost:${state.port}`
+        }
+        if (state.dataDir) {
+          const mountTarget = service.name === 'MongoDB' ? '/data/db' : '/var/lib/postgresql/data'
+          service.volumes = [`${state.dataDir}:${mountTarget}`]
         }
       }
     } else {
@@ -1719,10 +1783,16 @@ const serviceConfigs = ref({
     historyServer: true,
   },
   PostgreSQL: {
-    dbName: 'deloc',
+    dbName: 'deloc_db',
     password: 'postgres',
     enablePgvector: true,
     enablePostGIS: false,
+  },
+  MongoDB: {
+    dbName: 'deloc_db',
+    user: 'mongo',
+    password: 'mongo',
+    port: 27017,
   },
 })
 
@@ -1956,6 +2026,7 @@ function openConfig(service) {
     Spark: { cpu: 2, mem: '2', unit: 'GB' },
     HDFS: { cpu: 2, mem: '2', unit: 'GB' },
     PostgreSQL: { cpu: 1, mem: '1', unit: 'GB' },
+    MongoDB: { cpu: 1, mem: '1', unit: 'GB' },
   }
   const res = defaultResources[service.name] || { cpu: 1, mem: '512', unit: 'MB' }
 
@@ -1974,26 +2045,45 @@ function openConfig(service) {
 
 async function applyConfig() {
   if (selectedService.value) {
+    const svc = selectedService.value
+    const isMongo = svc.name === 'MongoDB'
+    const port = isMongo ? (serviceConfigs.value.MongoDB?.port || 27017) : 5432
+    const dbName = isMongo ? (serviceConfigs.value.MongoDB?.dbName || 'deloc_db') : (serviceConfigs.value.PostgreSQL?.dbName || 'deloc_db')
+    const user = isMongo ? (serviceConfigs.value.MongoDB?.user || 'mongo') : 'postgres'
+    const password = isMongo ? (serviceConfigs.value.MongoDB?.password || 'mongo') : (serviceConfigs.value.PostgreSQL?.password || 'postgres')
+    const defaultImg = isMongo ? 'mongo:8.0' : 'postgres:17-alpine'
+    const fullImage = configForm.value.fullImage || defaultImg
+    const dataDir = `${rootVolumeDir.value}/${svc.name.toLowerCase()}`
+
     try {
       if (typeof SaveServiceState === 'function') {
-        await SaveServiceState(selectedService.value.name, {
+        await SaveServiceState(svc.name, {
           configured: true,
           configType: 'manual',
-          status: selectedService.value.status || 'Stopped',
-          port: 5432,
-          database: serviceConfigs.value.PostgreSQL?.dbName || 'deloc_db',
-          user: 'postgres',
-          dataDir: `${rootVolumeDir.value}/${(selectedService.value.name || 'postgres').toLowerCase()}`,
+          status: svc.status || 'Stopped',
+          port,
+          database: dbName,
+          user,
+          dataDir,
           config: {
-            image: configForm.value.fullImage || 'postgres:17-alpine',
-            containerName: selectedService.value.containerName || 'deloc-postgres',
+            image: fullImage,
+            containerName: svc.containerName || `deloc-${svc.name.toLowerCase()}`,
+            password,
             cpuCores: configForm.value.cpuCores,
             memory: `${configForm.value.memory}${configForm.value.memoryUnit}`
           }
         })
       }
-      selectedService.value.isConfigured = true
-      selectedService.value.configType = 'manual'
+      svc.isConfigured = true
+      svc.configType = 'manual'
+      svc.database = dbName
+      svc.user = user
+      svc.password = password
+      svc.config = { ...(svc.config || {}), image: fullImage, password }
+      if (svc.endpoints?.[0]) {
+        svc.endpoints[0].port = port
+        svc.endpoints[0].url = `localhost:${port}`
+      }
     } catch (err) {
       console.error('Failed to save service config:', err)
     }
@@ -2171,13 +2261,27 @@ async function startAndOpenDetails(service) {
   }
 }
 
+function getConnectionUri(service) {
+  if (!service) return ''
+  const port = service.endpoints?.[0]?.port || (service.name === 'MongoDB' ? 27017 : 5432)
+  const db = service.database || 'deloc_db'
+  if (service.name === 'MongoDB') {
+    const u = service.user || 'mongo'
+    const p = service.password || 'mongo'
+    return `mongodb://${u}:${p}@localhost:${port}/${db}?authSource=admin`
+  }
+  const u = service.user || 'postgres'
+  const p = service.password || 'postgres'
+  return `postgresql://${u}:${p}@localhost:${port}/${db}`
+}
+
 function openDetails(service) {
   detailsService.value = service
   terminalStatus.value = ''
   showPassword.value = false
   if (!detailsService.value.database) detailsService.value.database = 'deloc_db'
-  if (!detailsService.value.user) detailsService.value.user = 'postgres'
-  if (!detailsService.value.password) detailsService.value.password = 'postgres'
+  if (!detailsService.value.user) detailsService.value.user = service.name === 'MongoDB' ? 'mongo' : 'postgres'
+  if (!detailsService.value.password) detailsService.value.password = service.name === 'MongoDB' ? 'mongo' : 'postgres'
   showDetailsModal.value = true
 }
 

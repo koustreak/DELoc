@@ -1,4 +1,37 @@
 {
+  "mongodb": {
+    "description": "Document-oriented NoSQL database for semi-structured data, JSON workloads, and analytics",
+    "extensions": {
+      "mongosh": {
+        "description": "Interactive MongoDB Shell for document queries, aggregation pipelines, and administration"
+      },
+      "spark_connector": {
+        "description": "Native Apache Spark SQL and DataFrame connector for distributed MongoDB analytics"
+      },
+      "timeseries": {
+        "description": "Native time-series collections optimized for IoT, metrics, and event telemetry"
+      },
+      "wiredtiger": {
+        "description": "High-performance default storage engine with document-level concurrency and compression"
+      }
+    },
+    "jdbc": {
+      "driver_class": "com.mongodb.spark.sql.connector.MongoTableProvider",
+      "maven_coordinate": "org.mongodb.spark:mongo-spark-connector_2.12:10.4.0",
+      "recommended_driver_version": "10.4.0"
+    },
+    "name": "MongoDB",
+    "runtime": {
+      "container_name": "deloc-mongodb-\u003cusername\u003e",
+      "default_data_dir": "~/.deloc/data/mongodb",
+      "default_database": "deloc_db",
+      "default_port": 27017,
+      "default_user": "mongo",
+      "image": "mongo:8.0",
+      "type": "docker"
+    },
+    "version": "8.0"
+  },
   "postgresql": {
     "description": "Enterprise-grade relational database, metadata store, and analytical lakehouse catalog",
     "extensions": {
