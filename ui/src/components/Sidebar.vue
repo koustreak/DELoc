@@ -1,5 +1,5 @@
 <template>
-  <aside class="w-40 bg-[#1e222a] dark:bg-[#14171d] text-slate-300 flex flex-col border-r border-[#2d323d] dark:border-slate-800 flex-shrink-0 transition-colors duration-300">
+  <aside class="w-40 bg-[#d2dce8] dark:bg-[#14171d] text-slate-700 dark:text-slate-400 flex flex-col border-r border-[#b8c6d8] dark:border-slate-800 flex-shrink-0 transition-colors duration-300">
     <nav class="flex-1 py-3 px-2 overflow-y-auto">
       <ul class="space-y-1">
         <li v-for="item in menuItems" :key="item.name">
@@ -7,13 +7,13 @@
             href="#"
             @click.prevent="$emit('change-tab', item.name)"
             :class="[
-              'flex items-center gap-2.5 px-3 py-2 text-xs rounded-md transition-all border-l-[3px]',
+              'flex items-center gap-2.5 px-3 py-2 text-xs rounded-md transition-all',
               activeTab === item.name 
-                ? 'bg-white/[0.09] text-white font-semibold border-blue-500 shadow-sm' 
-                : 'border-transparent text-slate-300/90 font-medium hover:bg-white/[0.05] hover:text-white'
+                ? 'bg-[#0b1f3a] text-white font-semibold shadow-sm' 
+                : 'text-slate-700 font-medium hover:bg-[#c2cfe0]/80 hover:text-[#0b1f3a]'
             ]"
           >
-            <component :is="item.icon" :class="['w-4 h-4', activeTab === item.name ? 'text-blue-400' : 'text-slate-400']" />
+            <component :is="item.icon" :class="['w-4 h-4', activeTab === item.name ? 'text-sky-300' : 'text-slate-600']" />
             <span>{{ item.name }}</span>
           </a>
         </li>

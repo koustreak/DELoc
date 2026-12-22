@@ -167,9 +167,13 @@ func (s *Service) AutoConfigurePython() (*states.PythonState, error) {
 		return nil, fmt.Errorf("failed to create python directory under root volume: %w", err)
 	}
 
-	// 2. Locate host Python binary to bootstrap venv
+	// 2. Locate host Python 3.12 binary first (recommended), falling back to python3
 	hostPython := "python3"
-	if p, err := exec.LookPath("python3"); err == nil {
+	if p, err := exec.LookPath("python3.12"); err == nil {
+		hostPython = p
+	} else if _, err := os.Stat("/usr/bin/python3.12"); err == nil {
+		hostPython = "/usr/bin/python3.12"
+	} else if p, err := exec.LookPath("python3"); err == nil {
 		hostPython = p
 	} else if p, err := exec.LookPath("/usr/bin/python3"); err == nil {
 		hostPython = p
@@ -291,7 +295,9 @@ func (s *Service) DisablePython(deleteFiles bool) (*states.PythonState, error) {
 		// Safety check: only delete if the prefix is inside a python or deloc directory
 		norm := filepath.ToSlash(state.EnvPrefix)
 		if strings.Contains(norm, "/python/") || strings.Contains(norm, "/.deloc/") {
-			_ = os.RemoveAll(state.EnvPrefix)
+			if err := os.RemoveAll(state.EnvPrefix); err != nil {
+				return nil, fmt.Errorf("failed to delete virtualenv directory '%s': %w", state.EnvPrefix, err)
+			}
 		}
 	}
 

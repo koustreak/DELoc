@@ -85,6 +85,16 @@
               <SlidersHorizontal class="w-3.5 h-3.5 text-slate-600" />
               <span>Change Interpreter</span>
             </button>
+            <button
+              v-if="isConfigured"
+              type="button"
+              @click="openDisableModal"
+              class="px-3 py-1.5 text-xs font-semibold text-rose-600 bg-white hover:bg-rose-50 border border-rose-200 hover:border-rose-300 rounded-md transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+              title="Delete and remove current Python environment"
+            >
+              <Trash2 class="w-3.5 h-3.5 text-rose-500" />
+              <span>Delete Environment</span>
+            </button>
           </div>
         </div>
 
@@ -95,7 +105,7 @@
           </div>
           <h3 class="text-sm font-bold text-slate-800">No Python Environment Configured</h3>
           <p class="text-xs text-slate-500 max-w-md mt-1 mb-6 leading-relaxed">
-            DELoc requires a Python 3 environment for PySpark, lakehouse queries, and notebooks. You can let DELoc set up an isolated, clean environment automatically or point to your existing custom/conda setup.
+            DELoc requires a Python 3.12 environment for PySpark, lakehouse queries, and notebooks. You can let DELoc set up an isolated, clean environment automatically or point to your existing custom/conda setup.
           </p>
 
           <div class="flex flex-wrap items-center justify-center gap-3">
@@ -199,11 +209,11 @@
               <button
                 type="button"
                 @click="openDisableModal"
-                class="text-slate-400 hover:text-rose-600 transition-colors text-[11px] cursor-pointer flex items-center gap-1 font-medium"
-                title="Unbind and disable current Python environment"
+                class="text-rose-500 hover:text-rose-700 transition-colors text-[11px] cursor-pointer flex items-center gap-1 font-semibold"
+                title="Delete and remove current Python environment"
               >
                 <Trash2 class="w-3.5 h-3.5 text-rose-500" />
-                <span>Disable Environment</span>
+                <span>Delete Environment</span>
               </button>
             </div>
           </div>
@@ -972,7 +982,7 @@
                 <div class="w-6 h-6 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
                   <Trash2 class="w-3.5 h-3.5" />
                 </div>
-                <span class="font-bold text-slate-800 text-sm tracking-tight">Disable Python Environment</span>
+                <span class="font-bold text-slate-800 text-sm tracking-tight">Delete Python Environment</span>
               </div>
               <button
                 v-if="!disableModal.isLoading"
@@ -986,7 +996,7 @@
             <!-- Body -->
             <div class="p-5 flex flex-col gap-3.5">
               <p class="text-xs text-slate-600 leading-relaxed">
-                Disabling will unbind the current Python environment from DELoc and reset its configuration state.
+                Deleting will remove the current Python environment configuration from DELoc and optionally delete its local virtual environment directory from disk.
               </p>
 
               <!-- Delete Virtualenv Checkbox if it's a managed venv -->
@@ -1027,7 +1037,7 @@
               >
                 <RefreshCw v-if="disableModal.isLoading" class="w-3 h-3 animate-spin" />
                 <Trash2 v-else class="w-3 h-3" />
-                <span>{{ disableModal.isLoading ? 'Disabling...' : 'Disable & Unbind' }}</span>
+                <span>{{ disableModal.isLoading ? 'Deleting...' : 'Delete Environment' }}</span>
               </button>
             </div>
           </div>
@@ -1613,7 +1623,7 @@ async function startAutoConfigure() {
   autoComplete.value = false
   autoError.value = ''
   autoSteps.value = [
-    { title: 'Locate stable Python 3 runtime on host', desc: 'Checking /usr/bin/python3 and system binaries', status: 'running' },
+    { title: 'Locate Python 3.12 runtime on host', desc: 'Checking /usr/bin/python3.12 and system binaries', status: 'running' },
     { title: 'Create isolated virtual environment', desc: `Target: ${targetVenvDisplay.value}`, status: 'pending' },
     { title: 'Bootstrap pip & packaging toolchain', desc: 'Upgrading pip and setuptools to latest secure release', status: 'pending' },
     { title: 'Install foundational Big Data packages', desc: 'duckdb, psycopg2-binary, pyarrow, pandas', status: 'pending' },

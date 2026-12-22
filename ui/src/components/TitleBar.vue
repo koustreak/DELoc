@@ -398,7 +398,7 @@ onMounted(() => {
 .titlebar-drag {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding-left: 14px;
   flex: 1;
   /* Wails v2 specific dragging property */
@@ -406,10 +406,10 @@ onMounted(() => {
 }
 
 .titlebar-logo {
-  width: 24px;
-  height: 24px;
+  width: 19px;
+  height: 19px;
   object-fit: contain;
-  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.35));
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.35));
 }
 
 .titlebar-title {

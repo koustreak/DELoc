@@ -1,12 +1,9 @@
 {
   "environment": {
     "package_manager": "pip",
-    "recommended_version": "3.10.12",
+    "recommended_version": "3.12",
     "supported_versions": [
-      "3.8",
-      "3.9",
-      "3.10",
-      "3.11"
+      "3.12"
     ],
     "venv_name": "deloc-env",
     "venv_path": "~/.deloc/data/python/deloc-env"
