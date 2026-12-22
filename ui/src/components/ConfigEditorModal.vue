@@ -3,124 +3,468 @@
     <Transition name="fade">
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 select-none"
+        class="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4 select-none"
         @click.self="close"
       >
-        <div class="bg-[#1e222b] text-slate-200 border border-slate-700/80 rounded-xl shadow-2xl w-[950px] max-w-[95vw] h-[640px] max-h-[92vh] flex flex-col overflow-hidden font-sans">
-          
+        <div class="bg-[#f4f6fa] text-slate-800 border border-slate-300/80 rounded-xl shadow-2xl w-[940px] max-w-[95vw] h-[640px] max-h-[92vh] flex flex-col overflow-hidden font-sans">
+
           <!-- Header -->
-          <div class="px-5 py-3.5 bg-[#181b22] border-b border-slate-700/80 flex items-center justify-between">
+          <div class="px-5 py-3.5 bg-gradient-to-r from-[#0b1f3a] to-[#16325c] border-b border-slate-700/60 flex items-center justify-between flex-shrink-0">
             <div class="flex items-center gap-3">
-              <div class="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
-                <FileCode class="w-4 h-4" />
+              <div class="w-8 h-8 rounded-lg bg-sky-400/15 text-sky-300 border border-sky-400/30 flex items-center justify-center">
+                <SlidersHorizontal class="w-4 h-4" />
               </div>
               <div>
                 <h2 class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
                   Configuration Center
-                  <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-                    config/*.json
+                  <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-white/10 text-sky-200 border border-white/15">
+                    config/{{ selectedFile }}
                   </span>
                 </h2>
-                <p class="text-[11px] text-slate-400 leading-none mt-0.5">
-                  View and manage raw DELoc system, network, and runtime compliance configurations.
+                <p class="text-[11px] text-slate-300/85 leading-none mt-1">
+                  Inspect and configure DELoc services, networks, runtimes, and notebook specifications.
                 </p>
               </div>
             </div>
 
             <button
               @click="close"
-              class="w-7 h-7 rounded-lg hover:bg-slate-700/60 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              title="Close editor"
+              class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              title="Close Configuration Center"
             >
               <X class="w-4 h-4" />
             </button>
           </div>
 
-          <!-- Main Body: Sidebar + Code Editor -->
+          <!-- Main Body -->
           <div class="flex-1 flex overflow-hidden">
-            
-            <!-- Left Sidebar: File List -->
-            <div class="w-56 bg-[#16181f] border-r border-slate-800/80 flex flex-col p-2 space-y-1 overflow-y-auto">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 py-1.5">
-                Managed Files
-              </div>
+
+            <!-- Left Sidebar -->
+            <div class="w-44 bg-[#e5ecf5] border-r border-slate-300/90 flex flex-col p-2 space-y-1 overflow-y-auto flex-shrink-0">
               <button
                 v-for="file in configFiles"
                 :key="file.name"
                 @click="selectFile(file.name)"
                 :class="[
-                  'w-full flex flex-col text-left px-3 py-2 rounded-lg text-xs transition-all cursor-pointer group',
+                  'w-full flex flex-col text-left px-3 py-2 rounded-lg text-xs transition-all cursor-pointer',
                   selectedFile === file.name
-                    ? 'bg-blue-600/15 text-blue-400 border border-blue-500/30 font-semibold'
-                    : 'text-slate-300 hover:bg-slate-800/50 hover:text-white border border-transparent'
+                    ? 'bg-[#0b1f3a] text-white shadow-sm font-semibold'
+                    : 'text-slate-700 hover:bg-white/70 hover:text-[#0b1f3a] border border-transparent'
                 ]"
               >
-                <div class="flex items-center gap-2 font-mono text-[11.5px]">
-                  <FileJson class="w-3.5 h-3.5 shrink-0 text-blue-400" />
-                  <span class="truncate">{{ file.name }}</span>
+                <div class="flex items-center gap-2 text-[12px]">
+                  <component
+                    :is="getFileIcon(file.name)"
+                    :class="['w-3.5 h-3.5 shrink-0', selectedFile === file.name ? 'text-sky-300' : 'text-slate-500']"
+                  />
+                  <span class="truncate">{{ formatFileTitle(file.name) }}</span>
                 </div>
-                <div class="text-[10px] text-slate-400 font-sans font-normal truncate mt-0.5">
-                  {{ file.description }}
+                <div
+                  :class="[
+                    'text-[10px] font-mono truncate mt-0.5 pl-5.5',
+                    selectedFile === file.name ? 'text-sky-200/80' : 'text-slate-500'
+                  ]"
+                >
+                  {{ file.name }}
                 </div>
               </button>
             </div>
 
-            <!-- Right Area: Editor -->
-            <div class="flex-1 flex flex-col bg-[#1e222b] overflow-hidden">
-              
-              <!-- Editor Toolbar -->
-              <div class="px-4 py-2 bg-[#1b1e26] border-b border-slate-800 flex items-center justify-between">
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="font-mono text-xs text-blue-400 font-semibold truncate">
-                    config/{{ selectedFile }}
-                  </span>
-                  <!-- Validation status -->
+            <!-- Right Area -->
+            <div class="flex-1 flex flex-col bg-[#f4f6fa] overflow-hidden">
+
+              <!-- Toolbar -->
+              <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3 flex-shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                    <button
+                      type="button"
+                      @click="viewMode = 'visual'"
+                      :class="[
+                        'px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1.5 cursor-pointer',
+                        viewMode === 'visual'
+                          ? 'bg-white text-[#0b1f3a] shadow-sm'
+                          : 'text-slate-500 hover:text-slate-800'
+                      ]"
+                    >
+                      <LayoutList class="w-3.5 h-3.5" />
+                      <span>Structured</span>
+                    </button>
+                    <button
+                      type="button"
+                      @click="viewMode = 'raw'"
+                      :class="[
+                        'px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1.5 cursor-pointer',
+                        viewMode === 'raw'
+                          ? 'bg-white text-[#0b1f3a] shadow-sm'
+                          : 'text-slate-500 hover:text-slate-800'
+                      ]"
+                    >
+                      <Code2 class="w-3.5 h-3.5" />
+                      <span>Raw JSON</span>
+                    </button>
+                  </div>
+
                   <span
                     v-if="jsonError"
-                    class="inline-flex items-center gap-1 text-[11px] font-medium text-rose-400 bg-rose-950/40 border border-rose-800/50 px-2 py-0.5 rounded"
+                    class="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md"
                   >
                     <AlertCircle class="w-3 h-3 shrink-0" />
-                    <span class="truncate max-w-[280px]">{{ jsonError }}</span>
+                    <span class="truncate max-w-[220px]">{{ jsonError }}</span>
+                  </span>
+                  <span
+                    v-else-if="hasUnsavedChanges"
+                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    Unsaved changes
                   </span>
                   <span
                     v-else
-                    class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 px-2 py-0.5 rounded"
+                    class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md"
                   >
                     <Check class="w-3 h-3" />
-                    Valid JSON
+                    Synced
                   </span>
                 </div>
 
                 <div class="flex items-center gap-2">
                   <button
+                    v-if="viewMode === 'visual' && topLevelCards.length > 1"
+                    type="button"
+                    @click="toggleAllCards"
+                    class="px-2.5 py-1 text-[11px] bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-md font-medium transition-colors border border-slate-200 cursor-pointer"
+                  >
+                    {{ allExpanded ? 'Collapse All' : 'Expand All' }}
+                  </button>
+                  <button
+                    v-if="viewMode === 'raw'"
+                    type="button"
                     @click="formatJson"
                     :disabled="!!jsonError"
-                    class="px-2.5 py-1 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded font-medium transition-colors border border-slate-700 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                    title="Prettify and auto-indent JSON"
+                    class="px-2.5 py-1 text-[11px] bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-md font-medium transition-colors border border-slate-200 flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
                     <Code2 class="w-3 h-3" />
                     Format
                   </button>
                   <button
+                    type="button"
                     @click="reloadCurrentFile"
-                    class="p-1 text-slate-400 hover:text-white rounded hover:bg-slate-800 transition-colors cursor-pointer"
+                    class="p-1.5 text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
                     title="Reload from disk"
                   >
                     <RotateCcw class="w-3.5 h-3.5" />
                   </button>
                   <button
-                    @click="saveCurrentFile"
-                    :disabled="!!jsonError || isSaving"
-                    class="px-3.5 py-1 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-95"
+                    type="button"
+                    @click="handleSaveClick"
+                    :disabled="!!jsonError || isSaving || !hasUnsavedChanges"
+                    class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed active:scale-95"
                   >
-                    <Save class="w-3 h-3" />
+                    <Save class="w-3.5 h-3.5" />
                     <span>{{ isSaving ? 'Saving...' : 'Save & Apply' }}</span>
                   </button>
                 </div>
               </div>
 
-              <!-- Editor Textarea -->
-              <div class="flex-1 relative overflow-hidden flex flex-col p-3">
+              <!-- ── STRUCTURED ACCORDION + NOTEBOOK SHEET VIEW ── -->
+              <div v-if="viewMode === 'visual'" class="flex-1 overflow-y-auto p-4 space-y-2.5 select-text">
+                <div v-if="jsonError" class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2.5">
+                  <AlertCircle class="w-4 h-4 shrink-0" />
+                  <div>
+                    <div class="font-bold">Invalid JSON Syntax</div>
+                    <div class="font-mono text-[11px] mt-0.5">{{ jsonError }} — Switch to Raw JSON to fix.</div>
+                  </div>
+                </div>
+
+                <div
+                  v-else
+                  v-for="card in topLevelCards"
+                  :key="card.key"
+                  class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden transition-all"
+                  :class="expandedCards[card.key] ? 'border-slate-300' : 'hover:border-slate-300'"
+                >
+                  <!-- Accordion Header -->
+                  <button
+                    type="button"
+                    @click="toggleCard(card.key)"
+                    class="w-full px-4 py-3 flex items-center justify-between gap-4 text-left bg-white hover:bg-slate-50/70 transition-colors cursor-pointer"
+                  >
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-8 h-8 rounded-lg bg-[#0b1f3a]/5 border border-slate-200 flex items-center justify-center text-blue-600 shrink-0">
+                        <component :is="getCardIcon(card.key)" class="w-4 h-4" />
+                      </div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-sm font-bold text-slate-800 tracking-tight">
+                            {{ card.title }}
+                          </span>
+                          <span
+                            v-if="card.versionBadge"
+                            class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-blue-50 text-blue-700 border border-blue-200/80"
+                          >
+                            v{{ card.versionBadge }}
+                          </span>
+                          <span
+                            v-for="pill in card.summaryPills"
+                            :key="pill"
+                            class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-slate-100 text-slate-600 border border-slate-200/70"
+                          >
+                            {{ pill }}
+                          </span>
+                        </div>
+                        <p v-if="card.subtitle" class="text-[11px] text-slate-500 truncate mt-0.5">
+                          {{ card.subtitle }}
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Far-Right Dropdown Arrow -->
+                    <div
+                      class="w-7 h-7 rounded-md flex items-center justify-center text-slate-500 transition-transform duration-200 shrink-0"
+                      :class="expandedCards[card.key] ? 'rotate-180 text-blue-600 bg-blue-50' : 'hover:bg-slate-100'"
+                    >
+                      <ChevronDown class="w-4 h-4" />
+                    </div>
+                  </button>
+
+                  <!-- Expanded Notebook-Style Key | Value Ledger (Flat, No Nested Tiles) -->
+                  <div v-if="expandedCards[card.key]" class="border-t border-slate-200/80 bg-white">
+
+                    <!-- 1. Direct Top-Level Properties (Left Topic | Right Value) -->
+                    <div v-if="card.primitives.length > 0" class="divide-y divide-slate-100">
+                      <div
+                        v-for="field in card.primitives"
+                        :key="field.key"
+                        class="grid grid-cols-12 items-center px-4 py-2 hover:bg-slate-50/60 transition-colors text-xs"
+                      >
+                        <div class="col-span-4 pr-3 font-medium text-slate-500">
+                          {{ formatLabel(field.key) }}
+                        </div>
+                        <div class="col-span-8 min-w-0">
+                          <!-- Read-only description/name/notes -->
+                          <span v-if="isReadOnlyField(field.key)" class="text-slate-600 leading-relaxed">
+                            {{ field.value }}
+                          </span>
+                          <!-- Boolean Toggle -->
+                          <div v-else-if="typeof field.value === 'boolean'" class="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              @click="updateNestedValue([card.key, field.key], !field.value)"
+                              :class="[
+                                'w-8 h-4.5 rounded-full transition-colors relative cursor-pointer',
+                                field.value ? 'bg-blue-600' : 'bg-slate-300'
+                              ]"
+                            >
+                              <span
+                                :class="[
+                                  'block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform absolute top-[2px]',
+                                  field.value ? 'translate-x-[16px]' : 'translate-x-[2px]'
+                                ]"
+                              ></span>
+                            </button>
+                            <span class="font-mono text-[11px] text-slate-600">{{ field.value ? 'true' : 'false' }}</span>
+                          </div>
+                          <!-- Inline Editable Number -->
+                          <input
+                            v-else-if="typeof field.value === 'number'"
+                            type="number"
+                            :value="field.value"
+                            @input="updateNestedValue([card.key, field.key], Number($event.target.value))"
+                            class="w-full px-2 py-1 text-xs font-mono text-slate-800 bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded transition-colors"
+                          />
+                          <!-- Inline Editable String -->
+                          <input
+                            v-else
+                            type="text"
+                            :value="field.value"
+                            @input="updateNestedValue([card.key, field.key], $event.target.value)"
+                            class="w-full px-2 py-1 text-xs font-mono text-slate-800 bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded transition-colors"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 2. Top-Level Primitive Arrays (Left Topic | Right Chips) -->
+                    <div v-if="card.primitiveArrays.length > 0" class="divide-y divide-slate-100 border-t border-slate-100">
+                      <div
+                        v-for="arrField in card.primitiveArrays"
+                        :key="arrField.key"
+                        class="grid grid-cols-12 items-start px-4 py-2.5 hover:bg-slate-50/60 transition-colors text-xs"
+                      >
+                        <div class="col-span-4 pr-3 font-medium text-slate-500 pt-0.5">
+                          {{ formatLabel(arrField.key) }}
+                        </div>
+                        <div class="col-span-8 flex flex-wrap items-center gap-1.5">
+                          <span
+                            v-for="(item, idx) in arrField.value"
+                            :key="idx"
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200/80 font-mono text-[11px]"
+                          >
+                            <span>{{ item }}</span>
+                            <button
+                              type="button"
+                              @click="removeArrayItem([card.key, arrField.key], idx)"
+                              class="text-blue-400 hover:text-rose-600 cursor-pointer"
+                            >
+                              <X class="w-2.5 h-2.5" />
+                            </button>
+                          </span>
+                          <input
+                            v-model="arrayDrafts[`${card.key}.${arrField.key}`]"
+                            @keyup.enter="addArrayItem([card.key, arrField.key], `${card.key}.${arrField.key}`)"
+                            type="text"
+                            placeholder="+ Add"
+                            class="w-20 px-2 py-0.5 text-[11px] font-mono bg-slate-50 border border-slate-200 rounded focus:bg-white focus:outline-none focus:border-blue-400"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 3. Object Arrays (e.g. compatibility_matrix) -->
+                    <div v-for="objArr in card.objectArrays" :key="objArr.key" class="border-t border-slate-200/80">
+                      <div class="px-4 py-1.5 bg-slate-50/90 border-b border-slate-100 text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+                        {{ formatLabel(objArr.key) }}
+                      </div>
+                      <div class="divide-y divide-slate-200/70">
+                        <div v-for="(row, rIdx) in objArr.value" :key="rIdx" class="divide-y divide-slate-100">
+                          <div
+                            v-for="(val, colKey) in row"
+                            :key="colKey"
+                            class="grid grid-cols-12 items-start px-4 py-1.5 hover:bg-slate-50/50 text-xs"
+                          >
+                            <div class="col-span-4 pr-3 font-medium text-slate-500">{{ formatLabel(colKey) }}</div>
+                            <div class="col-span-8 font-mono text-slate-800">
+                              <span v-if="Array.isArray(val)">{{ val.join(', ') }}</span>
+                              <span v-else :class="isReadOnlyField(colKey) ? 'font-sans text-slate-600' : ''">{{ val }}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 4. Nested Sub-Sections (Runtime, JDBC, Extensions, Packages, etc.) -->
+                    <div v-for="sub in card.nestedObjects" :key="sub.key" class="border-t border-slate-200/80">
+                      <div class="px-4 py-1.5 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between">
+                        <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+                          {{ formatLabel(sub.key) }}
+                        </span>
+                      </div>
+
+                      <!-- Flat Left Topic | Right Value Rows for Sub-Section Primitives -->
+                      <div v-if="sub.primitives.length > 0" class="divide-y divide-slate-100">
+                        <div
+                          v-for="pf in sub.primitives"
+                          :key="pf.key"
+                          class="grid grid-cols-12 items-center px-4 py-2 hover:bg-slate-50/60 transition-colors text-xs"
+                        >
+                          <div class="col-span-4 pr-3 font-medium text-slate-500">
+                            {{ formatLabel(pf.key) }}
+                          </div>
+                          <div class="col-span-8 min-w-0">
+                            <span v-if="isReadOnlyField(pf.key)" class="text-slate-600">{{ pf.value }}</span>
+                            <input
+                              v-else-if="typeof pf.value === 'number'"
+                              type="number"
+                              :value="pf.value"
+                              @input="updateNestedValue([card.key, sub.key, pf.key], Number($event.target.value))"
+                              class="w-full px-2 py-1 text-xs font-mono text-slate-800 bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded transition-colors"
+                            />
+                            <input
+                              v-else
+                              type="text"
+                              :value="pf.value"
+                              @input="updateNestedValue([card.key, sub.key, pf.key], $event.target.value)"
+                              class="w-full px-2 py-1 text-xs font-mono text-slate-800 bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded transition-colors"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Flat Rows for Sub-Section Children (Extensions, Packages, Interpreters, IPAM, etc.) -->
+                      <div v-if="sub.children.length > 0" class="divide-y divide-slate-100">
+                        <template v-for="child in sub.children" :key="child.key">
+                          <!-- Catalog Item (e.g. pgvector: { description } or spark: { type, description }) -->
+                          <div
+                            v-if="child.isCatalogItem"
+                            class="grid grid-cols-12 items-baseline px-4 py-2 hover:bg-slate-50/60 transition-colors text-xs"
+                          >
+                            <div class="col-span-4 pr-3 font-mono font-semibold text-slate-700 flex items-center gap-1.5">
+                              <span>{{ child.key }}</span>
+                              <span v-if="child.value.version" class="text-[10px] font-mono text-blue-600 bg-blue-50 px-1.5 py-0.2 rounded">
+                                {{ child.value.version }}
+                              </span>
+                            </div>
+                            <div class="col-span-8 text-slate-600 leading-snug">
+                              {{ child.value.description || child.value.type || '' }}
+                            </div>
+                          </div>
+
+                          <!-- Grouped Category (e.g. python packages category, java spark_3_5, network ipam config) -->
+                          <div v-else>
+                            <div class="px-4 py-1.5 bg-slate-50/50 text-[10.5px] font-semibold text-slate-500 border-b border-slate-100">
+                              {{ formatLabel(child.key) }}
+                            </div>
+
+                            <!-- Array Value -->
+                            <div v-if="Array.isArray(child.value)" class="divide-y divide-slate-100">
+                              <template v-for="(arrEl, aIdx) in child.value" :key="aIdx">
+                                <template v-if="typeof arrEl === 'object' && arrEl !== null">
+                                  <div
+                                    v-for="(v, k) in arrEl"
+                                    :key="k"
+                                    class="grid grid-cols-12 items-center px-4 py-1.5 text-xs hover:bg-slate-50/50"
+                                  >
+                                    <div class="col-span-4 pr-3 font-medium text-slate-500">{{ formatLabel(k) }}</div>
+                                    <div class="col-span-8 font-mono text-slate-800">{{ v }}</div>
+                                  </div>
+                                </template>
+                                <div v-else class="px-4 py-1.5 font-mono text-[11px] text-slate-700 break-all">
+                                  {{ arrEl }}
+                                </div>
+                              </template>
+                            </div>
+
+                            <!-- Nested Map (e.g. pandas: { version, description }) -->
+                            <div v-else-if="typeof child.value === 'object' && child.value !== null" class="divide-y divide-slate-100">
+                              <div
+                                v-for="(grandVal, grandKey) in child.value"
+                                :key="grandKey"
+                                class="grid grid-cols-12 items-baseline px-4 py-2 hover:bg-slate-50/60 transition-colors text-xs"
+                              >
+                                <div class="col-span-4 pr-3 font-mono font-medium text-slate-700">
+                                  {{ grandKey }}
+                                </div>
+                                <div class="col-span-8 min-w-0">
+                                  <div v-if="grandVal && typeof grandVal === 'object' && !Array.isArray(grandVal)" class="flex items-baseline justify-between gap-3">
+                                    <span class="text-slate-600 leading-snug">{{ grandVal.description || '' }}</span>
+                                    <input
+                                      v-if="grandVal.version !== undefined"
+                                      type="text"
+                                      :value="grandVal.version"
+                                      @input="updateNestedValue([card.key, sub.key, child.key, grandKey, 'version'], $event.target.value)"
+                                      class="w-20 shrink-0 px-1.5 py-0.5 text-[11px] font-mono text-blue-700 font-semibold bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded text-right"
+                                      title="Package version"
+                                    />
+                                  </div>
+                                  <div v-else-if="Array.isArray(grandVal)" class="font-mono text-[11px] text-slate-700 break-all leading-relaxed">
+                                    {{ grandVal.join(', ') }}
+                                  </div>
+                                  <span v-else class="font-mono text-slate-800">{{ grandVal }}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── RAW JSON FALLBACK VIEW ── -->
+              <div v-else class="flex-1 relative overflow-hidden flex flex-col p-3 bg-[#1e222b]">
                 <textarea
                   v-model="editorContent"
                   @keydown.tab.prevent="handleTab"
@@ -130,17 +474,17 @@
                 ></textarea>
               </div>
 
-              <!-- Toast notification -->
+              <!-- Save Toast -->
               <div
                 v-if="saveMessage"
-                class="px-4 py-2 bg-emerald-950/80 border-t border-emerald-800 text-emerald-300 text-xs font-medium flex items-center justify-between"
+                class="px-4 py-2 bg-emerald-50 border-t border-emerald-200 text-emerald-800 text-xs font-medium flex items-center justify-between flex-shrink-0"
               >
                 <div class="flex items-center gap-2">
-                  <Check class="w-3.5 h-3.5 text-emerald-400" />
+                  <Check class="w-3.5 h-3.5 text-emerald-600" />
                   <span>{{ saveMessage }}</span>
                 </div>
-                <button @click="saveMessage = ''" class="text-emerald-400 hover:text-white">
-                  <X class="w-3 h-3" />
+                <button @click="saveMessage = ''" class="text-emerald-600 hover:text-emerald-900 cursor-pointer">
+                  <X class="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -150,13 +494,88 @@
         </div>
       </div>
     </Transition>
+
+    <!-- ── Critical Configuration Change Warning Modal ── -->
+    <Transition name="fade">
+      <div
+        v-if="warningModal.isOpen"
+        class="fixed inset-0 z-[240] flex items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4 select-none"
+        @click.self="warningModal.isOpen = false"
+      >
+        <div class="bg-white rounded-xl shadow-2xl border border-amber-300/90 w-[460px] max-w-[95vw] overflow-hidden font-sans">
+          <!-- Warning Header -->
+          <div class="px-5 py-3.5 bg-amber-50/90 border-b border-amber-200/80 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
+                <AlertTriangle class="w-4 h-4" />
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800 tracking-tight">Important Configuration Change</h3>
+                <p class="text-[10.5px] text-amber-800/80">config/{{ selectedFile }}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              @click="warningModal.isOpen = false"
+              class="text-slate-400 hover:text-slate-700 p-1 rounded hover:bg-amber-100/70 transition-colors cursor-pointer"
+            >
+              <X class="w-4 h-4" />
+            </button>
+          </div>
+
+          <!-- Body -->
+          <div class="p-5 space-y-3.5">
+            <p class="text-xs text-slate-600 leading-relaxed">
+              You are modifying critical system parameters. Incorrect values may prevent services, Docker containers, or host runtimes from starting properly.
+            </p>
+
+            <!-- List of changed critical fields -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50/80 divide-y divide-slate-200/70 max-h-40 overflow-y-auto">
+              <div
+                v-for="item in warningModal.changedFields"
+                :key="item.path"
+                class="px-3 py-2 text-[11px] flex flex-col gap-0.5"
+              >
+                <span class="font-mono font-semibold text-slate-700">{{ item.path }}</span>
+                <div class="font-mono text-[10.5px] flex items-center gap-1.5 flex-wrap">
+                  <span class="text-rose-600 line-through">{{ item.oldVal }}</span>
+                  <span class="text-slate-400">→</span>
+                  <span class="text-emerald-700 font-semibold">{{ item.newVal }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              @click="warningModal.isOpen = false"
+              class="px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-200/70 rounded-md transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              @click="confirmCriticalSave"
+              :disabled="isSaving"
+              class="px-4 py-1.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-md transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              <Save class="w-3.5 h-3.5" />
+              <span>{{ isSaving ? 'Saving...' : 'Confirm & Save' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </Teleport>
 </template>
 
 <script setup>
 import { ref, watch, computed, onMounted } from 'vue'
 import {
-  FileCode, FileJson, X, Check, AlertCircle, Save, Code2, RotateCcw
+  SlidersHorizontal, X, Check, AlertCircle, AlertTriangle, Save, Code2, RotateCcw,
+  ChevronDown, LayoutList, Database, Network, Terminal, BookOpen, Cpu, Package, FileJson
 } from 'lucide-vue-next'
 import {
   GetConfigFile, SaveConfigFile, ListConfigFiles
@@ -174,8 +593,44 @@ const emit = defineEmits(['close'])
 
 const selectedFile = ref('services.json')
 const editorContent = ref('')
+const originalContent = ref('')
+const viewMode = ref('visual')
 const isSaving = ref(false)
 const saveMessage = ref('')
+const expandedCards = ref({})
+const arrayDrafts = ref({})
+const warningModal = ref({
+  isOpen: false,
+  changedFields: []
+})
+
+// Critical config keys that require an explicit warning confirmation before saving
+const CRITICAL_KEYS = new Set([
+  'image',
+  'type',
+  'version',
+  'default_port',
+  'default_data_dir',
+  'default_database',
+  'default_user',
+  'container_name',
+  'driver',
+  'subnet',
+  'gateway',
+  'name',
+  'venv_path',
+  'venv_name',
+  'package_manager',
+  'recommended_version',
+  'supported_versions',
+  'default_install_dir',
+  'driver_class',
+  'maven_coordinate',
+  'launch_command',
+  'download_url_template',
+  'runtime'
+])
+
 const configFiles = ref([
   { name: 'services.json', description: 'Database services & container specifications' },
   { name: 'network.json', description: 'Docker bridge network, subnets, and aliases' },
@@ -185,7 +640,15 @@ const configFiles = ref([
   { name: 'notebook.json', description: 'JupyterLab and Apache Zeppelin extensions' }
 ])
 
-// Validate JSON on the fly
+const parsedJson = computed(() => {
+  if (!editorContent.value.trim()) return null
+  try {
+    return JSON.parse(editorContent.value)
+  } catch {
+    return null
+  }
+})
+
 const jsonError = computed(() => {
   if (!editorContent.value.trim()) return 'Empty configuration'
   try {
@@ -195,6 +658,219 @@ const jsonError = computed(() => {
     return err.message.replace(/^JSON.parse: /, '')
   }
 })
+
+// True only when current content genuinely differs from disk content
+const hasUnsavedChanges = computed(() => {
+  if (!originalContent.value && !editorContent.value) return false
+  try {
+    const cur = JSON.stringify(JSON.parse(editorContent.value))
+    const orig = JSON.stringify(JSON.parse(originalContent.value))
+    return cur !== orig
+  } catch {
+    return editorContent.value !== originalContent.value
+  }
+})
+
+function isReadOnlyField(key) {
+  const k = String(key).toLowerCase()
+  return k === 'description' || k === 'notes' || k === 'name'
+}
+
+const topLevelCards = computed(() => {
+  const data = parsedJson.value
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return []
+
+  return Object.entries(data).map(([key, val]) => {
+    const isObj = val && typeof val === 'object' && !Array.isArray(val)
+    const primitives = []
+    const primitiveArrays = []
+    const objectArrays = []
+    const nestedObjects = []
+
+    if (isObj) {
+      for (const [k, v] of Object.entries(val)) {
+        if (v === null || typeof v !== 'object') {
+          // Skip redundant name/description inside body if already shown in card header
+          if (k === 'name' || k === 'description') continue
+          primitives.push({ key: k, value: v })
+        } else if (Array.isArray(v)) {
+          if (v.length > 0 && typeof v[0] === 'object' && v[0] !== null) {
+            objectArrays.push({ key: k, value: v })
+          } else {
+            primitiveArrays.push({ key: k, value: v })
+          }
+        } else {
+          const subPrimitives = []
+          const subChildren = []
+          for (const [sk, sv] of Object.entries(v)) {
+            if (sv === null || typeof sv !== 'object') {
+              subPrimitives.push({ key: sk, value: sv })
+            } else {
+              const isCatalogItem = !Array.isArray(sv) && (
+                'description' in sv || 'version' in sv
+              ) && Object.values(sv).every(x => typeof x !== 'object' || x === null)
+              subChildren.push({ key: sk, value: sv, isCatalogItem })
+            }
+          }
+          nestedObjects.push({
+            key: k,
+            value: v,
+            primitives: subPrimitives,
+            children: subChildren
+          })
+        }
+      }
+    } else if (Array.isArray(val)) {
+      if (val.length > 0 && typeof val[0] === 'object' && val[0] !== null) {
+        objectArrays.push({ key, value: val })
+      } else {
+        primitiveArrays.push({ key, value: val })
+      }
+    }
+
+    const title = (isObj && typeof val.name === 'string' && val.name)
+      ? val.name
+      : formatLabel(key)
+    const versionBadge = isObj ? (val.version || val.recommended_version || '') : ''
+    const subtitle = isObj && typeof val.description === 'string'
+      ? val.description
+      : buildFallbackSubtitle(key, val)
+
+    const summaryPills = []
+    if (isObj) {
+      if (val.runtime?.image) summaryPills.push(val.runtime.image)
+      if (val.runtime?.default_port) summaryPills.push(`:${val.runtime.default_port}`)
+      if (val.default_port) summaryPills.push(`:${val.default_port}`)
+      if (val.driver) summaryPills.push(val.driver)
+      if (val.package_manager) summaryPills.push(val.package_manager)
+      if (val.distribution) summaryPills.push(val.distribution)
+    }
+
+    return {
+      key,
+      title,
+      versionBadge,
+      subtitle,
+      summaryPills,
+      primitives,
+      primitiveArrays,
+      objectArrays,
+      nestedObjects
+    }
+  })
+})
+
+const allExpanded = computed(() => {
+  if (topLevelCards.value.length === 0) return false
+  return topLevelCards.value.every(c => expandedCards.value[c.key])
+})
+
+function buildFallbackSubtitle(key, val) {
+  if (Array.isArray(val)) return `${val.length} configured entries`
+  if (!val || typeof val !== 'object') return ''
+  const count = Object.keys(val).length
+  if (val.venv_path) return `Virtualenv: ${val.venv_path}`
+  if (val.default_install_dir) return `Install Dir: ${val.default_install_dir}`
+  if (val.runtime && typeof val.runtime === 'string') return `Runtime: ${val.runtime}`
+  return `${count} configuration ${count === 1 ? 'property' : 'properties'}`
+}
+
+function formatLabel(key) {
+  return String(key)
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase())
+}
+
+function formatFileTitle(filename) {
+  const base = filename.replace(/\.json$/i, '')
+  const map = {
+    services: 'Services',
+    network: 'Network',
+    python: 'Python',
+    java: 'Java (JDK)',
+    scala: 'Scala & SBT',
+    notebook: 'Notebooks'
+  }
+  return map[base.toLowerCase()] || formatLabel(base)
+}
+
+function getFileIcon(filename) {
+  const f = filename.toLowerCase()
+  if (f.includes('service')) return Database
+  if (f.includes('network')) return Network
+  if (f.includes('notebook')) return BookOpen
+  if (f.includes('java') || f.includes('scala') || f.includes('python')) return Terminal
+  return FileJson
+}
+
+function getCardIcon(key) {
+  const k = key.toLowerCase()
+  if (k.includes('postgres') || k.includes('db') || k.includes('sql')) return Database
+  if (k.includes('network')) return Network
+  if (k.includes('package')) return Package
+  if (k.includes('jupyter') || k.includes('zeppelin')) return BookOpen
+  if (k.includes('compat') || k.includes('build')) return Cpu
+  return SlidersHorizontal
+}
+
+function toggleCard(key) {
+  expandedCards.value[key] = !expandedCards.value[key]
+}
+
+function toggleAllCards() {
+  const target = !allExpanded.value
+  const next = {}
+  for (const c of topLevelCards.value) {
+    next[c.key] = target
+  }
+  expandedCards.value = next
+}
+
+function updateNestedValue(path, newVal) {
+  const data = parsedJson.value
+  if (!data) return
+  const clone = JSON.parse(JSON.stringify(data))
+  let cur = clone
+  for (let i = 0; i < path.length - 1; i++) {
+    if (cur[path[i]] === undefined || cur[path[i]] === null) return
+    cur = cur[path[i]]
+  }
+  cur[path[path.length - 1]] = newVal
+  editorContent.value = JSON.stringify(clone, null, 2)
+}
+
+function addArrayItem(path, draftKey) {
+  const raw = (arrayDrafts.value[draftKey] || '').trim()
+  if (!raw) return
+  const data = parsedJson.value
+  if (!data) return
+  const clone = JSON.parse(JSON.stringify(data))
+  let cur = clone
+  for (let i = 0; i < path.length - 1; i++) {
+    cur = cur[path[i]]
+  }
+  const arr = cur[path[path.length - 1]]
+  if (Array.isArray(arr) && !arr.includes(raw)) {
+    arr.push(raw)
+    editorContent.value = JSON.stringify(clone, null, 2)
+  }
+  arrayDrafts.value[draftKey] = ''
+}
+
+function removeArrayItem(path, idx) {
+  const data = parsedJson.value
+  if (!data) return
+  const clone = JSON.parse(JSON.stringify(data))
+  let cur = clone
+  for (let i = 0; i < path.length - 1; i++) {
+    cur = cur[path[i]]
+  }
+  const arr = cur[path[path.length - 1]]
+  if (Array.isArray(arr)) {
+    arr.splice(idx, 1)
+    editorContent.value = JSON.stringify(clone, null, 2)
+  }
+}
 
 watch(() => props.isOpen, async (opened) => {
   if (opened) {
@@ -206,8 +882,8 @@ watch(() => props.isOpen, async (opened) => {
 onMounted(() => {
   if (typeof EventsOn === 'function') {
     EventsOn('settings:updated', async () => {
-      if (props.isOpen && selectedFile.value === 'services.json') {
-        await loadFile('services.json')
+      if (props.isOpen) {
+        await loadFile(selectedFile.value)
       }
     })
   }
@@ -229,6 +905,7 @@ async function fetchFilesList() {
 async function selectFile(filename) {
   selectedFile.value = filename
   saveMessage.value = ''
+  expandedCards.value = {}
   await loadFile(filename)
 }
 
@@ -237,12 +914,16 @@ async function loadFile(filename) {
     if (typeof GetConfigFile === 'function') {
       const content = await GetConfigFile(filename)
       editorContent.value = content || '{}'
+      originalContent.value = content || '{}'
     } else {
-      editorContent.value = '{\n  "mock": "Web preview"\n}'
+      editorContent.value = '{}'
+      originalContent.value = '{}'
     }
+    expandedCards.value = {}
   } catch (err) {
     console.error('Failed to load config file:', err)
     editorContent.value = `// Failed to load ${filename}: ${err?.message || err}`
+    originalContent.value = editorContent.value
   }
 }
 
@@ -255,8 +936,8 @@ function formatJson() {
   try {
     const parsed = JSON.parse(editorContent.value)
     editorContent.value = JSON.stringify(parsed, null, 2)
-  } catch (err) {
-    // ignore if invalid
+  } catch {
+    // ignore
   }
 }
 
@@ -269,6 +950,71 @@ function handleTab(e) {
   }, 0)
 }
 
+// Recursively diff original vs updated JSON to find modified critical keys
+function findCriticalChanges(origObj, curObj, prefix = '', results = []) {
+  if (origObj === curObj) return results
+  if (
+    origObj === null || curObj === null ||
+    typeof origObj !== 'object' || typeof curObj !== 'object' ||
+    Array.isArray(origObj) !== Array.isArray(curObj)
+  ) {
+    const leafKey = prefix.split('.').pop() || ''
+    if (CRITICAL_KEYS.has(leafKey.toLowerCase()) || selectedFile.value === 'network.json') {
+      results.push({
+        path: prefix || selectedFile.value,
+        oldVal: Array.isArray(origObj) ? origObj.join(', ') : String(origObj ?? '(empty)'),
+        newVal: Array.isArray(curObj) ? curObj.join(', ') : String(curObj ?? '(empty)')
+      })
+    }
+    return results
+  }
+
+  if (Array.isArray(origObj) && Array.isArray(curObj)) {
+    if (JSON.stringify(origObj) !== JSON.stringify(curObj)) {
+      const leafKey = prefix.split('.').pop() || ''
+      if (CRITICAL_KEYS.has(leafKey.toLowerCase()) || selectedFile.value === 'network.json') {
+        results.push({
+          path: prefix,
+          oldVal: origObj.map(v => typeof v === 'object' ? JSON.stringify(v) : String(v)).join(', '),
+          newVal: curObj.map(v => typeof v === 'object' ? JSON.stringify(v) : String(v)).join(', ')
+        })
+      }
+    }
+    return results
+  }
+
+  const allKeys = new Set([...Object.keys(origObj), ...Object.keys(curObj)])
+  for (const k of allKeys) {
+    const nextPath = prefix ? `${prefix}.${k}` : k
+    findCriticalChanges(origObj[k], curObj[k], nextPath, results)
+  }
+  return results
+}
+
+function handleSaveClick() {
+  if (jsonError.value || !hasUnsavedChanges.value) return
+  try {
+    const orig = JSON.parse(originalContent.value)
+    const cur = JSON.parse(editorContent.value)
+    const critical = findCriticalChanges(orig, cur)
+    if (critical.length > 0) {
+      warningModal.value = {
+        isOpen: true,
+        changedFields: critical
+      }
+      return
+    }
+  } catch {
+    // fallback to direct save
+  }
+  saveCurrentFile()
+}
+
+async function confirmCriticalSave() {
+  warningModal.value.isOpen = false
+  await saveCurrentFile()
+}
+
 async function saveCurrentFile() {
   if (jsonError.value) return
   isSaving.value = true
@@ -276,7 +1022,8 @@ async function saveCurrentFile() {
   try {
     if (typeof SaveConfigFile === 'function') {
       await SaveConfigFile(selectedFile.value, editorContent.value)
-      saveMessage.value = `Changes saved and applied to config/${selectedFile.value}`
+      originalContent.value = editorContent.value
+      saveMessage.value = `Saved and applied to config/${selectedFile.value}`
       setTimeout(() => {
         if (saveMessage.value) saveMessage.value = ''
       }, 4000)
@@ -303,4 +1050,3 @@ function close() {
   opacity: 0;
 }
 </style>
-
