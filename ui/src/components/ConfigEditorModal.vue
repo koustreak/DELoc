@@ -231,6 +231,17 @@
                   <!-- Expanded Notebook-Style Key | Value Ledger (Flat, No Nested Tiles) -->
                   <div v-if="expandedCards[card.key]" class="border-t border-slate-200/80 bg-white">
 
+                    <!-- Contextual Note for Python Packages -->
+                    <div
+                      v-if="selectedFile === 'python.json' && card.key === 'packages'"
+                      class="px-4 py-2.5 bg-blue-50/70 border-b border-blue-200/70 flex items-start gap-2 text-[11px] text-blue-900 leading-relaxed"
+                    >
+                      <Info class="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Additional Packages:</strong> To install or manage extra packages directly inside your active Python virtual environment (<code class="font-mono text-blue-800">deloc-env</code>), go to <strong>Plugins → Python → Installed Packages</strong>.
+                      </span>
+                    </div>
+
                     <!-- 1. Direct Top-Level Properties (Left Topic | Right Value) -->
                     <div v-if="card.primitives.length > 0" class="divide-y divide-slate-100">
                       <div
@@ -384,19 +395,29 @@
                       <!-- Flat Rows for Sub-Section Children (Extensions, Packages, Interpreters, IPAM, etc.) -->
                       <div v-if="sub.children.length > 0" class="divide-y divide-slate-100">
                         <template v-for="child in sub.children" :key="child.key">
-                          <!-- Catalog Item (e.g. pgvector: { description } or spark: { type, description }) -->
+                          <!-- Catalog Item (e.g. python packages { version, description } or pgvector { description }) -->
                           <div
                             v-if="child.isCatalogItem"
-                            class="grid grid-cols-12 items-baseline px-4 py-2 hover:bg-slate-50/60 transition-colors text-xs"
+                            class="grid grid-cols-12 items-center px-4 py-2 hover:bg-slate-50/60 transition-colors text-xs"
                           >
-                            <div class="col-span-4 pr-3 font-mono font-semibold text-slate-700 flex items-center gap-1.5">
-                              <span>{{ child.key }}</span>
-                              <span v-if="child.value.version" class="text-[10px] font-mono text-blue-600 bg-blue-50 px-1.5 py-0.2 rounded">
-                                {{ child.value.version }}
+                            <div class="col-span-4 pr-3 font-mono font-semibold text-slate-700 flex items-center gap-1.5 min-w-0">
+                              <span class="truncate">{{ child.key }}</span>
+                              <span v-if="child.value.type" class="text-[9.5px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
+                                {{ child.value.type }}
                               </span>
                             </div>
-                            <div class="col-span-8 text-slate-600 leading-snug">
-                              {{ child.value.description || child.value.type || '' }}
+                            <div class="col-span-8 flex items-center justify-between gap-3 min-w-0">
+                              <span class="text-slate-600 leading-snug">
+                                {{ child.value.description || '' }}
+                              </span>
+                              <input
+                                v-if="child.value.version !== undefined"
+                                type="text"
+                                :value="child.value.version"
+                                @input="updateNestedValue([card.key, sub.key, child.key, 'version'], $event.target.value)"
+                                class="w-24 shrink-0 px-2 py-0.5 text-[11px] font-mono text-blue-700 font-semibold bg-blue-50/60 border border-blue-200/80 hover:border-blue-400 focus:bg-white focus:border-blue-500 focus:outline-none rounded text-right transition-colors"
+                                title="Click to edit package version"
+                              />
                             </div>
                           </div>
 
@@ -436,15 +457,15 @@
                                   {{ grandKey }}
                                 </div>
                                 <div class="col-span-8 min-w-0">
-                                  <div v-if="grandVal && typeof grandVal === 'object' && !Array.isArray(grandVal)" class="flex items-baseline justify-between gap-3">
+                                  <div v-if="grandVal && typeof grandVal === 'object' && !Array.isArray(grandVal)" class="flex items-center justify-between gap-3">
                                     <span class="text-slate-600 leading-snug">{{ grandVal.description || '' }}</span>
                                     <input
                                       v-if="grandVal.version !== undefined"
                                       type="text"
                                       :value="grandVal.version"
                                       @input="updateNestedValue([card.key, sub.key, child.key, grandKey, 'version'], $event.target.value)"
-                                      class="w-20 shrink-0 px-1.5 py-0.5 text-[11px] font-mono text-blue-700 font-semibold bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded text-right"
-                                      title="Package version"
+                                      class="w-24 shrink-0 px-2 py-0.5 text-[11px] font-mono text-blue-700 font-semibold bg-blue-50/60 border border-blue-200/80 hover:border-blue-400 focus:bg-white focus:border-blue-500 focus:outline-none rounded text-right transition-colors"
+                                      title="Click to edit package version"
                                     />
                                   </div>
                                   <div v-else-if="Array.isArray(grandVal)" class="font-mono text-[11px] text-slate-700 break-all leading-relaxed">
@@ -574,7 +595,7 @@
 <script setup>
 import { ref, watch, computed, onMounted } from 'vue'
 import {
-  SlidersHorizontal, X, Check, AlertCircle, AlertTriangle, Save, Code2, RotateCcw,
+  SlidersHorizontal, X, Check, AlertCircle, AlertTriangle, Info, Save, Code2, RotateCcw,
   ChevronDown, LayoutList, Database, Network, Terminal, BookOpen, Cpu, Package, FileJson
 } from 'lucide-vue-next'
 import {
