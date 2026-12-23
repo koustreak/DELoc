@@ -921,6 +921,17 @@ func syncRootVolumePathToConfigs(rootVolumePath string) error {
 				}
 			}
 
+			// Also sync java.json default_install_dir to <cleanRoot>/java
+			if entry.Name() == "java.json" {
+				if envMap, ok := rootMap["environment"].(map[string]any); ok {
+					targetJavaDir := filepath.ToSlash(filepath.Join(cleanRoot, "java"))
+					if curDir, ok := envMap["default_install_dir"].(string); !ok || curDir != targetJavaDir {
+						envMap["default_install_dir"] = targetJavaDir
+						changed = true
+					}
+				}
+			}
+
 			// Also sync scala.json default_install_dir to <cleanRoot>/scala and sbt to <cleanRoot>/scala/sbt
 			if entry.Name() == "scala.json" {
 				if envMap, ok := rootMap["environment"].(map[string]any); ok {

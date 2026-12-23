@@ -242,6 +242,17 @@
                       </span>
                     </div>
 
+                    <!-- Contextual Note for Java JVM Options & Custom JARs -->
+                    <div
+                      v-if="selectedFile === 'java.json' && card.key === 'compatibility'"
+                      class="px-4 py-2.5 bg-blue-50/70 border-b border-blue-200/70 flex items-start gap-2 text-[11px] text-blue-900 leading-relaxed"
+                    >
+                      <Info class="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Extra JVM Options &amp; Custom JARs:</strong> Add custom JVM flags here (or via <strong>Raw JSON</strong>) and save to apply them to Spark/JVM sessions. To attach additional JDBC or connector JARs (PostgreSQL, MongoDB, Delta Lake), install or upload them from <strong>Plugins → Java (JDK) → JAR Dependencies</strong>.
+                      </span>
+                    </div>
+
                     <!-- 1. Direct Top-Level Properties (Left Topic | Right Value) -->
                     <div v-if="card.primitives.length > 0" class="divide-y divide-slate-100">
                       <div
@@ -440,10 +451,30 @@
                                     <div class="col-span-8 font-mono text-slate-800">{{ v }}</div>
                                   </div>
                                 </template>
-                                <div v-else class="px-4 py-1.5 font-mono text-[11px] text-slate-700 break-all">
-                                  {{ arrEl }}
+                                <div v-else class="px-4 py-1.5 font-mono text-[11px] text-slate-700 break-all flex items-center justify-between gap-2 hover:bg-slate-50/60 group">
+                                  <span>{{ arrEl }}</span>
+                                  <button
+                                    type="button"
+                                    @click="removeArrayItem([card.key, sub.key, child.key], aIdx)"
+                                    class="text-slate-300 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shrink-0"
+                                    title="Remove item"
+                                  >
+                                    <X class="w-3 h-3" />
+                                  </button>
                                 </div>
                               </template>
+                              <div
+                                v-if="child.value.length === 0 || typeof child.value[0] !== 'object'"
+                                class="px-4 py-2 bg-slate-50/40 flex items-center gap-2"
+                              >
+                                <input
+                                  v-model="arrayDrafts[`${card.key}.${sub.key}.${child.key}`]"
+                                  @keyup.enter="addArrayItem([card.key, sub.key, child.key], `${card.key}.${sub.key}.${child.key}`)"
+                                  type="text"
+                                  placeholder="+ Add option and press Enter..."
+                                  class="flex-1 px-2.5 py-1 text-[11px] font-mono bg-white border border-slate-200 rounded focus:outline-none focus:border-blue-400"
+                                />
+                              </div>
                             </div>
 
                             <!-- Nested Map (e.g. pandas: { version, description }) -->
@@ -649,7 +680,8 @@ const CRITICAL_KEYS = new Set([
   'maven_coordinate',
   'launch_command',
   'download_url_template',
-  'runtime'
+  'runtime',
+  'jvm_options'
 ])
 
 const configFiles = ref([
