@@ -6,10 +6,16 @@
         class="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4 select-none"
         @click.self="close"
       >
-        <div class="bg-[#f4f6fa] text-slate-800 border border-slate-300/80 rounded-xl shadow-2xl w-[940px] max-w-[95vw] h-[640px] max-h-[92vh] flex flex-col overflow-hidden font-sans">
+        <div
+          class="relative bg-[#f4f6fa] text-slate-800 border border-slate-300/80 rounded-xl shadow-2xl flex flex-col overflow-hidden font-sans"
+          :style="modalStyle"
+        >
 
           <!-- Header -->
-          <div class="px-5 py-3.5 bg-gradient-to-r from-[#0b1f3a] to-[#16325c] border-b border-slate-700/60 flex items-center justify-between flex-shrink-0">
+          <div
+            @dblclick="toggleMaximize"
+            class="px-5 py-3.5 bg-gradient-to-r from-[#0b1f3a] to-[#16325c] border-b border-slate-700/60 flex items-center justify-between flex-shrink-0"
+          >
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-lg bg-sky-400/15 text-sky-300 border border-sky-400/30 flex items-center justify-center">
                 <SlidersHorizontal class="w-4 h-4" />
@@ -27,13 +33,25 @@
               </div>
             </div>
 
-            <button
-              @click="close"
-              class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              title="Close Configuration Center"
-            >
-              <X class="w-4 h-4" />
-            </button>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                @click="toggleMaximize"
+                class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                :title="isMaximized ? 'Restore size' : 'Maximize window'"
+              >
+                <Minimize2 v-if="isMaximized" class="w-3.5 h-3.5" />
+                <Maximize2 v-else class="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                @click="close"
+                class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                title="Close Configuration Center"
+              >
+                <X class="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <!-- Main Body -->
@@ -573,6 +591,28 @@
             </div>
           </div>
 
+          <!-- Free Resize Handles (Edges & Corners) -->
+          <template v-if="!isMaximized">
+            <div @mousedown.prevent="startResize($event, 'e')" class="absolute top-2 bottom-3 right-0 w-1.5 cursor-ew-resize z-20" />
+            <div @mousedown.prevent="startResize($event, 'w')" class="absolute top-2 bottom-3 left-0 w-1.5 cursor-ew-resize z-20" />
+            <div @mousedown.prevent="startResize($event, 's')" class="absolute bottom-0 left-3 right-3 h-1.5 cursor-ns-resize z-20" />
+            <div @mousedown.prevent="startResize($event, 'n')" class="absolute top-0 left-3 right-3 h-1.5 cursor-ns-resize z-20" />
+            <div @mousedown.prevent="startResize($event, 'sw')" class="absolute bottom-0 left-0 w-3.5 h-3.5 cursor-nesw-resize z-30" />
+            <div @mousedown.prevent="startResize($event, 'ne')" class="absolute top-0 right-0 w-3.5 h-3.5 cursor-nesw-resize z-30" />
+            <div @mousedown.prevent="startResize($event, 'nw')" class="absolute top-0 left-0 w-3.5 h-3.5 cursor-nwse-resize z-30" />
+            <!-- Bottom-Right Corner Grip (Visible Subtle Handle) -->
+            <div
+              @mousedown.prevent="startResize($event, 'se')"
+              class="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize z-30 flex items-end justify-end p-0.5 text-slate-400 hover:text-blue-600 transition-colors"
+              title="Drag corner to resize"
+            >
+              <svg viewBox="0 0 12 12" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="11" y1="5" x2="5" y2="11" />
+                <line x1="11" y1="8.5" x2="8.5" y2="11" />
+              </svg>
+            </div>
+          </template>
+
         </div>
       </div>
     </Transition>
@@ -654,10 +694,11 @@
 </template>
 
 <script setup>
-import { ref, watch, computed, onMounted } from 'vue'
+import { ref, watch, computed, onMounted, onUnmounted } from 'vue'
 import {
   SlidersHorizontal, X, Check, AlertCircle, AlertTriangle, Info, Save, Code2, RotateCcw,
-  ChevronDown, LayoutList, Database, Network, Terminal, BookOpen, Cpu, Package, FileJson
+  ChevronDown, LayoutList, Database, Network, Terminal, BookOpen, Cpu, Package, FileJson,
+  Maximize2, Minimize2
 } from 'lucide-vue-next'
 import {
   GetConfigFile, SaveConfigFile, ListConfigFiles
@@ -684,6 +725,78 @@ const arrayDrafts = ref({})
 const warningModal = ref({
   isOpen: false,
   changedFields: []
+})
+
+// ── Free Modal Resize & Maximize State ──
+const modalWidth = ref(940)
+const modalHeight = ref(640)
+const isMaximized = ref(false)
+let resizeState = null
+
+const modalStyle = computed(() => {
+  if (isMaximized.value) {
+    return {
+      width: 'calc(100vw - 24px)',
+      height: 'calc(100vh - 24px)',
+      maxWidth: 'calc(100vw - 24px)',
+      maxHeight: 'calc(100vh - 24px)'
+    }
+  }
+  return {
+    width: `${modalWidth.value}px`,
+    height: `${modalHeight.value}px`,
+    maxWidth: 'calc(100vw - 24px)',
+    maxHeight: 'calc(100vh - 24px)'
+  }
+})
+
+function toggleMaximize() {
+  isMaximized.value = !isMaximized.value
+}
+
+function startResize(e, dir) {
+  resizeState = {
+    dir,
+    startX: e.clientX,
+    startY: e.clientY,
+    startW: modalWidth.value,
+    startH: modalHeight.value
+  }
+  window.addEventListener('mousemove', onResizeMove)
+  window.addEventListener('mouseup', stopResize)
+}
+
+function onResizeMove(e) {
+  if (!resizeState) return
+  const dx = e.clientX - resizeState.startX
+  const dy = e.clientY - resizeState.startY
+  const maxW = window.innerWidth - 24
+  const maxH = window.innerHeight - 24
+  const minW = 620
+  const minH = 420
+
+  // Multiply by 2 because modal is flexbox-centered, keeping dragged edge locked 1:1 to cursor
+  if (resizeState.dir.includes('e')) {
+    modalWidth.value = Math.min(maxW, Math.max(minW, Math.round(resizeState.startW + dx * 2)))
+  } else if (resizeState.dir.includes('w')) {
+    modalWidth.value = Math.min(maxW, Math.max(minW, Math.round(resizeState.startW - dx * 2)))
+  }
+
+  if (resizeState.dir.includes('s')) {
+    modalHeight.value = Math.min(maxH, Math.max(minH, Math.round(resizeState.startH + dy * 2)))
+  } else if (resizeState.dir.includes('n')) {
+    modalHeight.value = Math.min(maxH, Math.max(minH, Math.round(resizeState.startH - dy * 2)))
+  }
+}
+
+function stopResize() {
+  resizeState = null
+  window.removeEventListener('mousemove', onResizeMove)
+  window.removeEventListener('mouseup', stopResize)
+}
+
+onUnmounted(() => {
+  stopResize()
 })
 
 // Critical config keys that require an explicit warning confirmation before saving
