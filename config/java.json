@@ -2,39 +2,27 @@
   "environment": {
     "recommended_version": "17",
     "distribution": "OpenJDK (Eclipse Temurin)",
-    "supported_versions": [
-      "17"
-    ],
-    "lts_versions": [
-      "17"
-    ],
     "default_install_dir": "~/.deloc/data/java"
   },
-  "compatibility": {
-    "spark_3_5": {
-      "supported_java_versions": [
-        "17"
-      ],
-      "recommended": "17",
-      "jvm_options": [
-        "-XX:+UseG1GC",
-        "-XX:+IgnoreUnrecognizedVMOptions",
-        "-Dio.netty.tryReflectionSetAccessible=true",
-        "-Djdk.reflect.useDirectMethodHandle=false",
-        "--add-opens=java.base/java.lang=ALL-UNNAMED",
-        "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED",
-        "--add-opens=java.base/java.lang.reflect=ALL-UNNAMED",
-        "--add-opens=java.base/java.io=ALL-UNNAMED",
-        "--add-opens=java.base/java.net=ALL-UNNAMED",
-        "--add-opens=java.base/java.nio=ALL-UNNAMED",
-        "--add-opens=java.base/java.util=ALL-UNNAMED",
-        "--add-opens=java.base/java.util.concurrent=ALL-UNNAMED",
-        "--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED",
-        "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
-        "--add-opens=java.base/sun.nio.cs=ALL-UNNAMED",
-        "--add-opens=java.base/sun.security.action=ALL-UNNAMED",
-        "--add-opens=java.base/sun.util.calendar=ALL-UNNAMED"
-      ]
-    }
+  "jvm_option_settings": {
+    "jvm_options": [
+      "-XX:+UseG1GC",
+      "-XX:+IgnoreUnrecognizedVMOptions",
+      "-Dio.netty.tryReflectionSetAccessible=true",
+      "-Djdk.reflect.useDirectMethodHandle=false",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED",
+      "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED",
+      "--add-opens=java.base/java.lang.reflect=ALL-UNNAMED",
+      "--add-opens=java.base/java.io=ALL-UNNAMED",
+      "--add-opens=java.base/java.net=ALL-UNNAMED",
+      "--add-opens=java.base/java.nio=ALL-UNNAMED",
+      "--add-opens=java.base/java.util=ALL-UNNAMED",
+      "--add-opens=java.base/java.util.concurrent=ALL-UNNAMED",
+      "--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED",
+      "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+      "--add-opens=java.base/sun.nio.cs=ALL-UNNAMED",
+      "--add-opens=java.base/sun.security.action=ALL-UNNAMED",
+      "--add-opens=java.base/sun.util.calendar=ALL-UNNAMED"
+    ]
   }
 }
