@@ -54,6 +54,9 @@ func main() {
 			// Start the background monitoring loop
 			sysMonitor.Start(ctx)
 		},
+		OnShutdown: func(ctx context.Context) {
+			appService.ShutdownHook()
+		},
 		Bind: []interface{}{
 			appService,
 		},

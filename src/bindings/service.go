@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"os/user"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -1017,4 +1018,157 @@ func (s *Service) SaveAppSettings(settings states.AppSettings) error {
 	}
 
 	return nil
+}
+
+// EngineHealthStatus summarizes live local engine, network, state DB, and volume diagnostics.
+type EngineHealthStatus struct {
+	DockerConnected    bool   `json:"dockerConnected"`
+	DockerVersion      string `json:"dockerVersion"`
+	NetworkActive      bool   `json:"networkActive"`
+	NetworkName        string `json:"networkName"`
+	StateDBHealthy     bool   `json:"stateDbHealthy"`
+	StateDBPath        string `json:"stateDbPath"`
+	RootVolumeWritable bool   `json:"rootVolumeWritable"`
+	RootVolumeSize     string `json:"rootVolumeSize"`
+	RunningServices    int    `json:"runningServices"`
+}
+
+func formatByteSize(bytes int64) string {
+	const unit = 1024
+	if bytes < unit {
+		return fmt.Sprintf("%d B", bytes)
+	}
+	div, exp := int64(unit), 0
+	for n := bytes / unit; n >= unit; n /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %cB", float64(bytes)/float64(div), "KMGTPE"[exp])
+}
+
+func computeDirSize(root string) int64 {
+	var total int64
+	_ = filepath.Walk(root, func(_ string, info os.FileInfo, err error) error {
+		if err != nil || info == nil || info.IsDir() {
+			return nil
+		}
+		total += info.Size()
+		return nil
+	})
+	return total
+}
+
+func checkDirWritable(dir string) bool {
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return false
+	}
+	tmpFile := filepath.Join(dir, ".deloc_write_test")
+	f, err := os.Create(tmpFile)
+	if err != nil {
+		return false
+	}
+	_ = f.Close()
+	_ = os.Remove(tmpFile)
+	return true
+}
+
+// GetEngineHealth performs live checks against Docker daemon, deloc-net, state.db, and root volume.
+func (s *Service) GetEngineHealth() (*EngineHealthStatus, error) {
+	status := &EngineHealthStatus{
+		NetworkName: "deloc-net",
+	}
+
+	// 1. Docker Engine check
+	if out, err := exec.Command("docker", "info", "--format", "{{.ServerVersion}}").Output(); err == nil {
+		ver := strings.TrimSpace(string(out))
+		if ver != "" {
+			status.DockerConnected = true
+			status.DockerVersion = ver
+		}
+	}
+
+	// 2. DELoc bridge network check
+	if status.DockerConnected {
+		if err := exec.Command("docker", "network", "inspect", "deloc-net").Run(); err == nil {
+			status.NetworkActive = true
+		}
+		// Count running DELoc containers
+		if out, err := exec.Command("docker", "ps", "--filter", "name=deloc-", "--format", "{{.Names}}").Output(); err == nil {
+			lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+			for _, l := range lines {
+				if strings.TrimSpace(l) != "" {
+					status.RunningServices++
+				}
+			}
+		}
+	}
+
+	// 3. State DB check
+	if home, err := os.UserHomeDir(); err == nil {
+		dbPath := filepath.Join(home, ".deloc", states.DBFileName)
+		status.StateDBPath = dbPath
+		if fi, err := os.Stat(dbPath); err == nil && !fi.IsDir() {
+			status.StateDBHealthy = true
+		}
+	}
+
+	// 4. Root volume writability & disk usage
+	rootVol := "~/.deloc/data"
+	if s.store != nil {
+		if settings, err := s.store.GetAppSettings(); err == nil && settings != nil && strings.TrimSpace(settings.RootVolumePath) != "" {
+			rootVol = strings.TrimSpace(settings.RootVolumePath)
+		}
+	}
+	expandedRoot := expandHomePath(rootVol)
+	status.RootVolumeWritable = checkDirWritable(expandedRoot)
+	status.RootVolumeSize = formatByteSize(computeDirSize(expandedRoot))
+
+	return status, nil
+}
+
+// OpenFolder opens a host directory in the system's native file manager.
+func (s *Service) OpenFolder(targetPath string) error {
+	clean := strings.TrimSpace(targetPath)
+	if clean == "" {
+		clean = "~/.deloc"
+	}
+	expanded := expandHomePath(clean)
+	if err := os.MkdirAll(expanded, 0755); err != nil {
+		return fmt.Errorf("failed to access folder '%s': %w", expanded, err)
+	}
+
+	var cmd *exec.Cmd
+	switch runtime.GOOS {
+	case "darwin":
+		cmd = exec.Command("open", expanded)
+	case "windows":
+		cmd = exec.Command("explorer", expanded)
+	default:
+		cmd = exec.Command("xdg-open", expanded)
+	}
+	return cmd.Start()
+}
+
+// ResetAppCache clears in-memory registry/tag caches cleanly without touching persisted user data.
+func (s *Service) ResetAppCache() error {
+	s.mu.Lock()
+	s.cache = make(map[string][]string)
+	s.mu.Unlock()
+	return nil
+}
+
+// ShutdownHook stops running DELoc service containers on app exit if StopContainersOnExit is enabled.
+func (s *Service) ShutdownHook() {
+	if s.store == nil {
+		return
+	}
+	settings, err := s.store.GetAppSettings()
+	if err != nil || settings == nil || !settings.StopContainersOnExit {
+		return
+	}
+	for _, svc := range []string{"postgresql", "mongodb"} {
+		if state, err := s.store.GetServiceState(svc); err == nil && state != nil && state.Status == "Running" {
+			_, _ = s.StopService(svc)
+		}
+	}
 }

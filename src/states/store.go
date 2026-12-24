@@ -18,10 +18,13 @@ const (
 	DBFileName     = "state.db"
 )
 
-// AppSettings represents global application-level storage and directory preferences.
+// AppSettings represents global application-level storage, appearance, and lifecycle preferences.
 type AppSettings struct {
-	ArchivePath    string `json:"archivePath"`
-	RootVolumePath string `json:"rootVolumePath"`
+	ArchivePath          string `json:"archivePath"`
+	RootVolumePath       string `json:"rootVolumePath"`
+	Theme                string `json:"theme,omitempty"` // "light", "dark", "system"
+	StopContainersOnExit bool   `json:"stopContainersOnExit,omitempty"`
+	ConfirmBeforeStop    bool   `json:"confirmBeforeStop,omitempty"`
 }
 
 // PythonPackage represents an installed Python package.
