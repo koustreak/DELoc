@@ -19,6 +19,23 @@
         </li>
       </ul>
     </nav>
+
+    <!-- Pinned Bottom: Config Center -->
+    <div class="p-2 border-t border-[#b8c6d8] dark:border-slate-800 flex-shrink-0">
+      <a
+        href="#"
+        @click.prevent="$emit('change-tab', 'ConfigCenter')"
+        :class="[
+          'flex items-center gap-2.5 px-3 py-2 text-xs rounded-md transition-all',
+          activeTab === 'ConfigCenter'
+            ? 'bg-[#0b1f3a] text-white font-semibold shadow-sm'
+            : 'text-slate-700 font-medium hover:bg-[#c2cfe0]/80 hover:text-[#0b1f3a]'
+        ]"
+      >
+        <SlidersHorizontal :class="['w-4 h-4', activeTab === 'ConfigCenter' ? 'text-sky-300' : 'text-slate-600']" />
+        <span>Config Center</span>
+      </a>
+    </div>
   </aside>
 </template>
 
@@ -31,7 +48,8 @@ import {
   Database, 
   HardDrive, 
   Puzzle, 
-  BookOpen 
+  BookOpen,
+  SlidersHorizontal
 } from 'lucide-vue-next'
 
 const props = defineProps({

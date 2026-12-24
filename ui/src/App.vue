@@ -1,20 +1,25 @@
 <template>
   <div class="h-screen w-screen flex flex-col bg-slate-50 dark:bg-[#15171e] overflow-hidden font-sans transition-colors duration-300">
     <!-- OS Custom Title Bar -->
-    <TitleBar class="flex-shrink-0" />
+    <TitleBar class="flex-shrink-0" @open-config-center="openConfigCenter()" />
 
     <!-- Application Body -->
     <div class="flex-1 flex overflow-hidden">
       <!-- Left Navigation Menu -->
-      <Sidebar :active-tab="currentTab" @change-tab="tab => currentTab = tab" />
+      <Sidebar :active-tab="currentTab" @change-tab="handleTabChange" />
       
       <main class="flex-1 overflow-hidden">
         <Dashboard v-if="currentTab === 'Dashboard'" />
-        <Services v-else-if="currentTab === 'Services'" />
+        <Services v-else-if="currentTab === 'Services'" @open-config="openConfigCenter" />
         <Stacks v-else-if="currentTab === 'Stacks'" />
         <Volumes v-else-if="currentTab === 'Volumes'" />
         <Plugins v-else-if="currentTab === 'Plugins'" />
         <Notebooks v-else-if="currentTab === 'Notebooks'" />
+        <ConfigCenter
+          v-else-if="currentTab === 'ConfigCenter'"
+          :initial-file="configTargetFile"
+          :initial-expand-key="configTargetCard"
+        />
       </main>
     </div>
 
@@ -49,8 +54,24 @@ import Stacks from './components/Stacks.vue'
 import Volumes from './components/Volumes.vue'
 import Plugins from './components/Plugins.vue'
 import Notebooks from './components/Notebooks.vue'
+import ConfigCenter from './components/ConfigCenter.vue'
 
 const currentTab = ref('Dashboard')
+const configTargetFile = ref('services.json')
+const configTargetCard = ref('')
+
+function handleTabChange(tab) {
+  if (tab === 'ConfigCenter') {
+    configTargetCard.value = ''
+  }
+  currentTab.value = tab
+}
+
+function openConfigCenter(payload = {}) {
+  configTargetFile.value = payload.file || 'services.json'
+  configTargetCard.value = payload.expandKey || ''
+  currentTab.value = 'ConfigCenter'
+}
 </script>
 
 <style>

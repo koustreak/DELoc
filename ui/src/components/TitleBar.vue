@@ -184,9 +184,6 @@
         </svg>
       </button>
     </div>
-
-    <!-- Configuration Editor Modal -->
-    <ConfigEditorModal :is-open="showConfigEditor" @close="showConfigEditor = false" />
   </div>
 </template>
 
@@ -208,7 +205,6 @@ import {
   ExternalLink,
   FolderOpen
 } from 'lucide-vue-next'
-import ConfigEditorModal from './ConfigEditorModal.vue'
 import {
   GetAppSettings,
   SaveAppSettings,
@@ -225,10 +221,11 @@ import {
   BrowserOpenURL
 } from '../../wailsjs/runtime/runtime.js'
 
+const emit = defineEmits(['open-config-center'])
+
 const isMaximized = ref(false)
 const isFullscreen = ref(false)
 const showSettingsMenu = ref(false)
-const showConfigEditor = ref(false)
 const currentTheme = ref('light')
 const emailCopied = ref(false)
 
@@ -314,7 +311,7 @@ function copyEmail() {
 
 function openConfigEditor() {
   showSettingsMenu.value = false
-  showConfigEditor.value = true
+  emit('open-config-center')
 }
 
 function setTheme(theme) {

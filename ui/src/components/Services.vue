@@ -113,30 +113,30 @@
           </div>
 
           <!-- Action Buttons -->
-          <!-- Unconfigured State: Auto vs Manual Configure -->
+          <!-- Unconfigured State: 1-Click Setup + Deep-Link to Config Center -->
           <div v-if="!service.isConfigured" class="flex items-center gap-2 mt-auto pt-3 border-t border-slate-100">
             <button
               @click="handleAutoConfigure(service)"
               :disabled="isConfiguring"
               class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-60"
-              title="Checks local image, downloads if missing, and configures defaults from services.json"
+              title="Checks local image, downloads if missing, and configures defaults from Config Center"
             >
               <RefreshCw v-if="isConfiguring" class="w-3 h-3 animate-spin" />
               <Zap v-else class="w-3 h-3" />
-              <span>{{ isConfiguring ? 'Downloading & Configuring...' : 'Auto Configure' }}</span>
+              <span>{{ isConfiguring ? 'Setting up...' : 'Configure' }}</span>
             </button>
             <button
-              @click="handleManualConfigure(service)"
+              @click="openInConfigCenter(service)"
               :disabled="isConfiguring"
               class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-[11px] font-semibold bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 text-slate-700 shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-60"
-              title="Open settings modal to customize configuration"
+              title="Open this service in Configuration Center"
             >
               <SlidersHorizontal class="w-3 h-3 text-slate-500" />
-              <span>Manual Configure</span>
+              <span>Edit Config</span>
             </button>
           </div>
 
-          <!-- Configured State: Single Row with Equal Width (Start/Stop, Reconfigure, Disable) -->
+          <!-- Configured State: Single Row with Equal Width (Start/Stop, Edit Config, Disable) -->
           <div v-else class="flex items-center gap-2 mt-auto pt-3 border-t border-slate-100">
             <!-- Start / Stop Button -->
             <button
@@ -161,20 +161,15 @@
               </span>
             </button>
 
-            <!-- Reconfigure Button (Original auto-config lock restored) -->
+            <!-- Edit Config Button (Deep-links to Config Center) -->
             <button
-              @click="openConfig(service)"
-              :disabled="service.configType === 'auto' || service.status === 'Starting' || service.status === 'Stopping'"
-              :title="service.configType === 'auto' ? 'Reconfiguration is disabled because this service was auto-configured from services.json' : 'Reconfigure service parameters'"
-              :class="[
-                'flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded text-[11px] font-semibold shadow-sm transition-all border',
-                service.configType === 'auto' || service.status === 'Starting' || service.status === 'Stopping'
-                  ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-60'
-                  : 'bg-slate-100 hover:bg-slate-200 active:bg-slate-300 border-slate-300/80 text-slate-700 cursor-pointer active:scale-95'
-              ]"
+              @click="openInConfigCenter(service)"
+              :disabled="service.status === 'Starting' || service.status === 'Stopping'"
+              title="Edit this service in Configuration Center"
+              class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded text-[11px] font-semibold shadow-sm transition-all border bg-slate-100 hover:bg-slate-200 active:bg-slate-300 border-slate-300/80 text-slate-700 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <SlidersHorizontal class="w-3 h-3 text-slate-500" />
-              <span>Reconfigure</span>
+              <span>Edit Config</span>
             </button>
 
             <!-- Disable Service Button -->
@@ -1523,8 +1518,15 @@ import {
 } from '../../wailsjs/go/bindings/Service.js'
 import { BrowserOpenURL, ClipboardSetText, EventsOn } from '../../wailsjs/runtime/runtime.js'
 
+const emit = defineEmits(['open-config'])
+
 const searchQuery = ref('')
 const copiedKey = ref(null)
+
+function openInConfigCenter(service) {
+  const key = (service?.name || '').toLowerCase()
+  emit('open-config', { file: 'services.json', expandKey: key })
+}
 
 const servicesList = ref([
   /*
