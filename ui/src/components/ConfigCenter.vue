@@ -2,15 +2,15 @@
   <div class="flex flex-col h-full bg-[#f2f5f9] overflow-hidden font-sans select-none">
 
     <!-- Top Page Header -->
-    <header class="px-6 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
+    <header class="px-6 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-4 flex-shrink-0">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-[#0b1f3a]/8 border border-slate-200 flex items-center justify-center text-[#0b1f3a] shrink-0">
           <SlidersHorizontal class="w-4 h-4" />
         </div>
         <div class="min-w-0">
           <h1 class="text-sm font-bold text-slate-800 tracking-tight flex items-center gap-2">
-            <span>Configuration Center</span>
-            <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            <span class="truncate">Configuration Center</span>
+            <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
               config/{{ selectedFile }}
             </span>
           </h1>
@@ -20,80 +20,31 @@
         </div>
       </div>
 
-      <!-- Right Controls: Mode Switcher + Status + Actions -->
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <!-- View Mode Switcher -->
-        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
-          <button
-            type="button"
-            @click="viewMode = 'visual'"
-            :class="[
-              'px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1.5 cursor-pointer',
-              viewMode === 'visual'
-                ? 'bg-white text-[#0b1f3a] shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
-            ]"
-          >
-            <LayoutList class="w-3.5 h-3.5" />
-            <span>Structured</span>
-          </button>
-          <button
-            type="button"
-            @click="viewMode = 'raw'"
-            :class="[
-              'px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1.5 cursor-pointer',
-              viewMode === 'raw'
-                ? 'bg-white text-[#0b1f3a] shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
-            ]"
-          >
-            <Code2 class="w-3.5 h-3.5" />
-            <span>Raw JSON</span>
-          </button>
-        </div>
-
+      <!-- Right Controls: Status + Reload + Save & Apply (Always Single Row Right-Aligned) -->
+      <div class="flex items-center gap-2.5 shrink-0">
         <!-- Status Pill -->
         <span
           v-if="jsonError"
-          class="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md"
+          class="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md whitespace-nowrap"
         >
           <AlertCircle class="w-3 h-3 shrink-0" />
-          <span class="truncate max-w-[180px]">{{ jsonError }}</span>
+          <span class="truncate max-w-[160px]">{{ jsonError }}</span>
         </span>
         <span
           v-else-if="hasUnsavedChanges"
-          class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md"
+          class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md whitespace-nowrap"
         >
           <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
           Unsaved changes
         </span>
         <span
           v-else
-          class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md"
+          class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md whitespace-nowrap"
         >
           <Check class="w-3 h-3" />
           Synced
         </span>
 
-        <!-- Utility Buttons -->
-        <button
-          v-if="viewMode === 'visual' && topLevelCards.length > 1"
-          type="button"
-          @click="toggleAllCards"
-          class="px-2.5 py-1 text-[11px] bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-md font-medium transition-colors border border-slate-200 cursor-pointer"
-        >
-          {{ allExpanded ? 'Collapse All' : 'Expand All' }}
-        </button>
-        <button
-          v-if="viewMode === 'raw'"
-          type="button"
-          @click="formatJson"
-          :disabled="!!jsonError"
-          class="px-2.5 py-1 text-[11px] bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-md font-medium transition-colors border border-slate-200 flex items-center gap-1 cursor-pointer disabled:opacity-50"
-        >
-          <Code2 class="w-3 h-3" />
-          Format
-        </button>
         <button
           type="button"
           @click="reloadCurrentFile"
@@ -102,11 +53,12 @@
         >
           <RotateCcw class="w-3.5 h-3.5" />
         </button>
+
         <button
           type="button"
           @click="handleSaveClick"
           :disabled="!!jsonError || isSaving || !hasUnsavedChanges"
-          class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed active:scale-95"
+          class="px-3.5 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-all shadow-sm flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed active:scale-95"
         >
           <Save class="w-3.5 h-3.5" />
           <span>{{ isSaving ? 'Saving...' : 'Save & Apply' }}</span>
@@ -151,13 +103,13 @@
     </div>
 
     <!-- ── STRUCTURED ACCORDION + NOTEBOOK SHEET VIEW ── -->
-    <main v-if="viewMode === 'visual'" class="flex-1 overflow-y-auto p-6 select-text">
+    <main class="flex-1 overflow-y-auto p-6 select-text">
       <div class="max-w-5xl mx-auto space-y-3">
         <div v-if="jsonError" class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2.5">
           <AlertCircle class="w-4 h-4 shrink-0" />
           <div>
-            <div class="font-bold">Invalid JSON Syntax</div>
-            <div class="font-mono text-[11px] mt-0.5">{{ jsonError }} — Switch to Raw JSON to fix.</div>
+            <div class="font-bold">Invalid Configuration JSON</div>
+            <div class="font-mono text-[11px] mt-0.5">{{ jsonError }}</div>
           </div>
         </div>
 
@@ -233,7 +185,7 @@
             >
               <Info class="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
               <span>
-                <strong>Extra JVM Options &amp; Custom JARs:</strong> Add custom JVM flags below (or via <strong>Raw JSON</strong>) and save to apply them to Spark/JVM sessions. To attach additional JDBC or connector JARs (PostgreSQL, MongoDB, Delta Lake), install or upload them from <strong>Plugins → Java (JDK) → JAR Dependencies</strong>.
+                <strong>Extra JVM Options &amp; Custom JARs:</strong> Add custom JVM flags below and save to apply them to Spark/JVM sessions. To attach additional JDBC or connector JARs (PostgreSQL, MongoDB, Delta Lake), install or upload them from <strong>Plugins → Java (JDK) → JAR Dependencies</strong>.
               </span>
             </div>
 
@@ -522,17 +474,6 @@
           </div>
         </div>
       </div>
-    </main>
-
-    <!-- ── RAW JSON FALLBACK VIEW ── -->
-    <main v-else class="flex-1 overflow-hidden flex flex-col p-4 bg-[#1e222b]">
-      <textarea
-        v-model="editorContent"
-        @keydown.tab.prevent="handleTab"
-        spellcheck="false"
-        class="w-full h-full bg-[#15171e] text-slate-100 font-mono text-xs p-4 rounded-lg border border-slate-800 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/30 resize-none leading-relaxed selection:bg-blue-600/40"
-        placeholder="Loading configuration..."
-      ></textarea>
     </main>
 
     <!-- ── Critical Configuration Change Warning Modal ── -->
