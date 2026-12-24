@@ -583,6 +583,12 @@ onMounted(() => {
   z-index: 1000;
 }
 
+:global(html.dark) .titlebar {
+  --titlebar-bg: #0e1117;
+  border-bottom-color: #212633;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
 .titlebar-drag {
   display: flex;
   align-items: center;
