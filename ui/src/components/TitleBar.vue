@@ -24,24 +24,6 @@
         <!-- The Settings Menu -->
         <div v-if="showSettingsMenu" class="absolute top-[40px] right-0 w-84 bg-white rounded-bl-md rounded-br-md shadow-[0_10px_25px_-5px_rgba(0,0,0,0.3)] border border-slate-200 z-[100] text-slate-800 overflow-hidden flex flex-col font-sans cursor-default">
           
-          <!-- System Configuration JSONs -->
-          <div class="p-3 border-b border-slate-100 bg-slate-50/80">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">System Config</span>
-              <span class="text-[9px] font-mono bg-blue-50 text-blue-600 border border-blue-200/60 px-1.5 py-0.5 rounded">config/*.json</span>
-            </div>
-            <button
-              @click="openConfigEditor"
-              class="w-full flex items-center justify-between px-3 py-2 bg-white hover:bg-blue-50/50 border border-slate-200 hover:border-blue-300 rounded text-xs font-medium text-slate-700 hover:text-blue-600 transition-colors shadow-sm group cursor-pointer"
-            >
-              <div class="flex items-center gap-2">
-                <FileCode class="w-4 h-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                <span>Configuration Center</span>
-              </div>
-              <ChevronRight class="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 transition-colors" />
-            </button>
-          </div>
-
           <!-- Storage & Paths -->
           <div class="p-3.5 border-b border-slate-100 flex flex-col gap-2.5">
             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Storage & Volume Paths</span>
@@ -195,8 +177,6 @@ import {
   Sun,
   Moon,
   Monitor,
-  FileCode,
-  ChevronRight,
   Tag,
   User,
   Mail,
@@ -220,8 +200,6 @@ import {
   Quit,
   BrowserOpenURL
 } from '../../wailsjs/runtime/runtime.js'
-
-const emit = defineEmits(['open-config-center'])
 
 const isMaximized = ref(false)
 const isFullscreen = ref(false)
@@ -307,11 +285,6 @@ function copyEmail() {
   setTimeout(() => {
     emailCopied.value = false
   }, 2000)
-}
-
-function openConfigEditor() {
-  showSettingsMenu.value = false
-  emit('open-config-center')
 }
 
 function setTheme(theme) {

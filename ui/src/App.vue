@@ -1,7 +1,7 @@
 <template>
   <div class="h-screen w-screen flex flex-col bg-slate-50 dark:bg-[#15171e] overflow-hidden font-sans transition-colors duration-300">
     <!-- OS Custom Title Bar -->
-    <TitleBar class="flex-shrink-0" @open-config-center="openConfigCenter()" />
+    <TitleBar class="flex-shrink-0" />
 
     <!-- Application Body -->
     <div class="flex-1 flex overflow-hidden">
