@@ -4,11 +4,11 @@
     "extensions": {
       "mongosh": {
         "description": "Interactive MongoDB Shell for document queries, aggregation pipelines, and administration",
-        "enabled": true
+        "enabled": false
       },
       "spark_connector": {
         "description": "Native Apache Spark SQL and DataFrame connector for distributed MongoDB analytics",
-        "enabled": true
+        "enabled": false
       },
       "timeseries": {
         "description": "Native time-series collections optimized for IoT, metrics, and event telemetry",
