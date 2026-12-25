@@ -200,7 +200,7 @@
                   {{ formatLabel(field.key) }}
                 </div>
                 <div class="col-span-8 min-w-0">
-                  <span v-if="isReadOnlyField(field.key)" class="text-slate-600 leading-relaxed">
+                  <span v-if="isReadOnlyField(field.key)" class="inline-block px-2 py-1 font-mono text-slate-600 leading-relaxed">
                     {{ field.value }}
                   </span>
                   <div v-else-if="typeof field.value === 'boolean'" class="flex items-center gap-2.5">
@@ -346,7 +346,7 @@
                     {{ formatLabel(pf.key) }}
                   </div>
                   <div class="col-span-8 min-w-0">
-                    <span v-if="isReadOnlyField(pf.key)" class="text-slate-600">{{ pf.value }}</span>
+                    <span v-if="isReadOnlyField(pf.key)" class="inline-block px-2 py-1 font-mono text-slate-600">{{ pf.value }}</span>
                     <input
                       v-else-if="typeof pf.value === 'number'"
                       type="number"

@@ -37,11 +37,11 @@
     "extensions": {
       "pg_stat_statements": {
         "description": "Tracks execution statistics of all SQL queries executed by the server",
-        "enabled": true
+        "enabled": false
       },
       "pgvector": {
         "description": "Vector similarity search and embeddings storage for AI and ML pipelines",
-        "enabled": true
+        "enabled": false
       },
       "postgis": {
         "description": "Spatial database extender adding support for geographic objects",
@@ -49,7 +49,7 @@
       },
       "uuid-ossp": {
         "description": "Functions to generate universally unique identifiers (UUIDs)",
-        "enabled": true
+        "enabled": false
       }
     },
     "jdbc": {
