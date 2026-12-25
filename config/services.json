@@ -3,16 +3,20 @@
     "description": "Document-oriented NoSQL database for semi-structured data, JSON workloads, and analytics",
     "extensions": {
       "mongosh": {
-        "description": "Interactive MongoDB Shell for document queries, aggregation pipelines, and administration"
+        "description": "Interactive MongoDB Shell for document queries, aggregation pipelines, and administration",
+        "enabled": true
       },
       "spark_connector": {
-        "description": "Native Apache Spark SQL and DataFrame connector for distributed MongoDB analytics"
+        "description": "Native Apache Spark SQL and DataFrame connector for distributed MongoDB analytics",
+        "enabled": true
       },
       "timeseries": {
-        "description": "Native time-series collections optimized for IoT, metrics, and event telemetry"
+        "description": "Native time-series collections optimized for IoT, metrics, and event telemetry",
+        "enabled": true
       },
       "wiredtiger": {
-        "description": "High-performance default storage engine with document-level concurrency and compression"
+        "description": "High-performance default storage engine with document-level concurrency and compression",
+        "enabled": true
       }
     },
     "jdbc": {
