@@ -373,14 +373,36 @@
                     v-if="child.isCatalogItem"
                     class="grid grid-cols-12 items-center px-5 py-2 hover:bg-slate-50/60 transition-colors text-xs"
                   >
-                    <div class="col-span-4 pr-3 font-mono font-semibold text-slate-700 flex items-center gap-1.5 min-w-0">
+                    <label
+                      v-if="child.value.enabled !== undefined"
+                      class="col-span-4 pr-3 font-mono font-semibold flex items-center gap-2 min-w-0 cursor-pointer"
+                      :class="child.value.enabled ? 'text-slate-700' : 'text-slate-400'"
+                    >
+                      <input
+                        type="checkbox"
+                        :checked="Boolean(child.value.enabled)"
+                        @change="updateNestedValue([card.key, sub.key, child.key, 'enabled'], $event.target.checked)"
+                        class="w-3.5 h-3.5 rounded text-blue-600 accent-blue-600 cursor-pointer shrink-0"
+                      />
+                      <span class="truncate">{{ child.key }}</span>
+                      <span v-if="child.value.type" class="text-[9.5px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
+                        {{ child.value.type }}
+                      </span>
+                    </label>
+                    <div
+                      v-else
+                      class="col-span-4 pr-3 font-mono font-semibold text-slate-700 flex items-center gap-1.5 min-w-0"
+                    >
                       <span class="truncate">{{ child.key }}</span>
                       <span v-if="child.value.type" class="text-[9.5px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
                         {{ child.value.type }}
                       </span>
                     </div>
                     <div class="col-span-8 flex items-center justify-between gap-3 min-w-0">
-                      <span class="text-slate-600 leading-snug">
+                      <span
+                        class="leading-snug transition-colors"
+                        :class="child.value.enabled === false ? 'text-slate-400' : 'text-slate-600'"
+                      >
                         {{ child.value.description || '' }}
                       </span>
                       <input
@@ -653,7 +675,7 @@ const hasUnsavedChanges = computed(() => {
 
 function isReadOnlyField(key) {
   const k = String(key).toLowerCase()
-  return k === 'description' || k === 'notes' || k === 'name'
+  return k === 'description' || k === 'notes' || k === 'name' || k === 'type'
 }
 
 const topLevelCards = computed(() => {
