@@ -690,9 +690,11 @@ const topLevelCards = computed(() => {
     const nestedObjects = []
 
     if (isObj) {
+      const isServicesFile = selectedFile.value === 'services.json'
       for (const [k, v] of Object.entries(val)) {
         if (v === null || typeof v !== 'object') {
           if (k === 'name' || k === 'description') continue
+          if (isServicesFile && k === 'version') continue
           primitives.push({ key: k, value: v })
         } else if (Array.isArray(v)) {
           if (v.length > 0 && typeof v[0] === 'object' && v[0] !== null) {
@@ -701,6 +703,7 @@ const topLevelCards = computed(() => {
             primitiveArrays.push({ key: k, value: v })
           }
         } else {
+          if (isServicesFile && k !== 'runtime' && k !== 'extensions') continue
           const subPrimitives = []
           const subChildren = []
           for (const [sk, sv] of Object.entries(v)) {
@@ -720,6 +723,12 @@ const topLevelCards = computed(() => {
             children: subChildren
           })
         }
+      }
+
+      // Enforce exact section order for DB service configs: Runtime first, then Extensions
+      if (isServicesFile) {
+        const order = { runtime: 0, extensions: 1 }
+        nestedObjects.sort((a, b) => (order[a.key] ?? 99) - (order[b.key] ?? 99))
       }
     } else if (Array.isArray(val)) {
       if (val.length > 0 && typeof val[0] === 'object' && val[0] !== null) {
