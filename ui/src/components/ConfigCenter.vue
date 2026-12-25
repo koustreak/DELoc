@@ -149,7 +149,7 @@
                     {{ pill }}
                   </span>
                 </div>
-                <p v-if="card.subtitle" class="text-[11px] text-slate-500 truncate mt-0.5">
+                <p v-if="card.subtitle" class="text-[11.5px] text-slate-600 truncate mt-0.5">
                   {{ card.subtitle }}
                 </p>
               </div>
@@ -194,13 +194,13 @@
               <div
                 v-for="field in card.primitives"
                 :key="field.key"
-                class="grid grid-cols-12 items-center px-5 py-2 hover:bg-slate-50/60 transition-colors text-xs"
+                class="grid grid-cols-12 items-center px-5 py-2.5 hover:bg-slate-50/60 transition-colors text-[12.5px]"
               >
-                <div class="col-span-4 pr-3 font-medium text-slate-500">
+                <div class="col-span-4 pr-3 font-semibold text-slate-700">
                   {{ formatLabel(field.key) }}
                 </div>
                 <div class="col-span-8 min-w-0">
-                  <span v-if="isReadOnlyField(field.key)" class="inline-block px-2 py-1 font-mono text-slate-600 leading-relaxed">
+                  <span v-if="isReadOnlyField(field.key)" class="inline-block px-2 py-1 font-mono font-medium text-slate-800 leading-relaxed">
                     {{ field.value }}
                   </span>
                   <div v-else-if="typeof field.value === 'boolean'" class="flex items-center gap-2.5">
@@ -219,21 +219,21 @@
                         ]"
                       ></span>
                     </button>
-                    <span class="font-mono text-[11px] text-slate-600">{{ field.value ? 'true' : 'false' }}</span>
+                    <span class="font-mono text-xs font-medium text-slate-800">{{ field.value ? 'true' : 'false' }}</span>
                   </div>
                   <input
                     v-else-if="typeof field.value === 'number'"
                     type="number"
                     :value="field.value"
                     @input="updateNestedValue([card.key, field.key], Number($event.target.value))"
-                    class="w-full px-2 py-1 text-xs font-mono text-slate-800 bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded transition-colors"
+                    class="w-full px-2 py-1 text-[12.5px] font-mono font-medium text-slate-900 bg-transparent border border-transparent hover:border-slate-300 focus:bg-slate-50 focus:border-blue-500 focus:outline-none rounded transition-colors"
                   />
                   <input
                     v-else
                     type="text"
                     :value="field.value"
                     @input="updateNestedValue([card.key, field.key], $event.target.value)"
-                    class="w-full px-2 py-1 text-xs font-mono text-slate-800 bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded transition-colors"
+                    class="w-full px-2 py-1 text-[12.5px] font-mono font-medium text-slate-900 bg-transparent border border-transparent hover:border-slate-300 focus:bg-slate-50 focus:border-blue-500 focus:outline-none rounded transition-colors"
                   />
                 </div>
               </div>
@@ -247,7 +247,7 @@
                   <div
                     v-for="(item, idx) in arrField.value"
                     :key="idx"
-                    class="px-5 py-1.5 font-mono text-[11.5px] text-slate-700 break-all flex items-center justify-between gap-2 hover:bg-slate-50/60 group"
+                    class="px-5 py-2 font-mono text-xs font-medium text-slate-800 break-all flex items-center justify-between gap-2 hover:bg-slate-50/60 group"
                   >
                     <span>{{ item }}</span>
                     <button
@@ -273,9 +273,9 @@
                 <!-- Compact chips for short arrays -->
                 <div
                   v-else
-                  class="grid grid-cols-12 items-start px-5 py-2.5 hover:bg-slate-50/60 transition-colors text-xs"
+                  class="grid grid-cols-12 items-start px-5 py-2.5 hover:bg-slate-50/60 transition-colors text-[12.5px]"
                 >
-                  <div class="col-span-4 pr-3 font-medium text-slate-500 pt-0.5">
+                  <div class="col-span-4 pr-3 font-semibold text-slate-700 pt-0.5">
                     {{ formatLabel(arrField.key) }}
                   </div>
                   <div class="col-span-8 flex flex-wrap items-center gap-1.5">
@@ -307,7 +307,7 @@
 
             <!-- 3. Object Arrays (e.g. compatibility_matrix) -->
             <div v-for="objArr in card.objectArrays" :key="objArr.key" class="border-t border-slate-200/80">
-              <div class="px-5 py-1.5 bg-slate-50/90 border-b border-slate-100 text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+              <div class="px-5 py-2 bg-slate-50/90 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-700">
                 {{ formatLabel(objArr.key) }}
               </div>
               <div class="divide-y divide-slate-200/70">
@@ -315,12 +315,12 @@
                   <div
                     v-for="(val, colKey) in row"
                     :key="colKey"
-                    class="grid grid-cols-12 items-start px-5 py-1.5 hover:bg-slate-50/50 text-xs"
+                    class="grid grid-cols-12 items-start px-5 py-2 hover:bg-slate-50/50 text-[12.5px]"
                   >
-                    <div class="col-span-4 pr-3 font-medium text-slate-500">{{ formatLabel(colKey) }}</div>
-                    <div class="col-span-8 font-mono text-slate-800">
+                    <div class="col-span-4 pr-3 font-semibold text-slate-700">{{ formatLabel(colKey) }}</div>
+                    <div class="col-span-8 font-mono font-medium text-slate-900">
                       <span v-if="Array.isArray(val)">{{ val.join(', ') }}</span>
-                      <span v-else :class="isReadOnlyField(colKey) ? 'font-sans text-slate-600' : ''">{{ val }}</span>
+                      <span v-else :class="isReadOnlyField(colKey) ? 'font-sans font-normal text-slate-700' : ''">{{ val }}</span>
                     </div>
                   </div>
                 </div>
@@ -329,8 +329,8 @@
 
             <!-- 4. Nested Sub-Sections (Runtime, JDBC, Extensions, Packages, etc.) -->
             <div v-for="sub in card.nestedObjects" :key="sub.key" class="border-t border-slate-200/80">
-              <div class="px-5 py-1.5 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between">
-                <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+              <div class="px-5 py-2 bg-slate-50/90 border-b border-slate-200/70 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">
                   {{ formatLabel(sub.key) }}
                 </span>
               </div>
@@ -340,26 +340,26 @@
                 <div
                   v-for="pf in sub.primitives"
                   :key="pf.key"
-                  class="grid grid-cols-12 items-center px-5 py-2 hover:bg-slate-50/60 transition-colors text-xs"
+                  class="grid grid-cols-12 items-center px-5 py-2.5 hover:bg-slate-50/60 transition-colors text-[12.5px]"
                 >
-                  <div class="col-span-4 pr-3 font-medium text-slate-500">
+                  <div class="col-span-4 pr-3 font-semibold text-slate-700">
                     {{ formatLabel(pf.key) }}
                   </div>
                   <div class="col-span-8 min-w-0">
-                    <span v-if="isReadOnlyField(pf.key)" class="inline-block px-2 py-1 font-mono text-slate-600">{{ pf.value }}</span>
+                    <span v-if="isReadOnlyField(pf.key)" class="inline-block px-2 py-1 font-mono font-medium text-slate-800">{{ pf.value }}</span>
                     <input
                       v-else-if="typeof pf.value === 'number'"
                       type="number"
                       :value="pf.value"
                       @input="updateNestedValue([card.key, sub.key, pf.key], Number($event.target.value))"
-                      class="w-full px-2 py-1 text-xs font-mono text-slate-800 bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded transition-colors"
+                      class="w-full px-2 py-1 text-[12.5px] font-mono font-medium text-slate-900 bg-transparent border border-transparent hover:border-slate-300 focus:bg-slate-50 focus:border-blue-500 focus:outline-none rounded transition-colors"
                     />
                     <input
                       v-else
                       type="text"
                       :value="pf.value"
                       @input="updateNestedValue([card.key, sub.key, pf.key], $event.target.value)"
-                      class="w-full px-2 py-1 text-xs font-mono text-slate-800 bg-transparent border border-transparent hover:border-slate-200 focus:bg-slate-50 focus:border-blue-400 focus:outline-none rounded transition-colors"
+                      class="w-full px-2 py-1 text-[12.5px] font-mono font-medium text-slate-900 bg-transparent border border-transparent hover:border-slate-300 focus:bg-slate-50 focus:border-blue-500 focus:outline-none rounded transition-colors"
                     />
                   </div>
                 </div>
@@ -371,37 +371,37 @@
                   <!-- Catalog Item -->
                   <div
                     v-if="child.isCatalogItem"
-                    class="grid grid-cols-12 items-center px-5 py-2 hover:bg-slate-50/60 transition-colors text-xs"
+                    class="grid grid-cols-12 items-center px-5 py-2.5 hover:bg-slate-50/60 transition-colors text-[12.5px]"
                   >
                     <label
-                      v-if="child.value.enabled !== undefined"
+                      v-if="child.value.enabled !== undefined || (selectedFile === 'services.json' && sub.key === 'extensions')"
                       class="col-span-4 pr-3 font-mono font-semibold flex items-center gap-2 min-w-0 cursor-pointer"
-                      :class="child.value.enabled ? 'text-slate-700' : 'text-slate-400'"
+                      :class="child.value.enabled !== false ? 'text-slate-900' : 'text-slate-500'"
                     >
                       <input
                         type="checkbox"
-                        :checked="Boolean(child.value.enabled)"
+                        :checked="child.value.enabled !== false"
                         @change="updateNestedValue([card.key, sub.key, child.key, 'enabled'], $event.target.checked)"
                         class="w-3.5 h-3.5 rounded text-blue-600 accent-blue-600 cursor-pointer shrink-0"
                       />
                       <span class="truncate">{{ child.key }}</span>
-                      <span v-if="child.value.type" class="text-[9.5px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
+                      <span v-if="child.value.type" class="text-[9.5px] font-mono text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
                         {{ child.value.type }}
                       </span>
                     </label>
                     <div
                       v-else
-                      class="col-span-4 pr-3 font-mono font-semibold text-slate-700 flex items-center gap-1.5 min-w-0"
+                      class="col-span-4 pr-3 font-mono font-semibold text-slate-900 flex items-center gap-1.5 min-w-0"
                     >
                       <span class="truncate">{{ child.key }}</span>
-                      <span v-if="child.value.type" class="text-[9.5px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
+                      <span v-if="child.value.type" class="text-[9.5px] font-mono text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
                         {{ child.value.type }}
                       </span>
                     </div>
                     <div class="col-span-8 flex items-center justify-between gap-3 min-w-0">
                       <span
                         class="leading-snug transition-colors"
-                        :class="child.value.enabled === false ? 'text-slate-400' : 'text-slate-600'"
+                        :class="child.value.enabled === false ? 'text-slate-500' : 'text-slate-700'"
                       >
                         {{ child.value.description || '' }}
                       </span>
@@ -410,7 +410,7 @@
                         type="text"
                         :value="child.value.version"
                         @input="updateNestedValue([card.key, sub.key, child.key, 'version'], $event.target.value)"
-                        class="w-24 shrink-0 px-2 py-0.5 text-[11px] font-mono text-blue-700 font-semibold bg-blue-50/60 border border-blue-200/80 hover:border-blue-400 focus:bg-white focus:border-blue-500 focus:outline-none rounded text-right transition-colors"
+                        class="w-24 shrink-0 px-2 py-0.5 text-xs font-mono text-blue-700 font-semibold bg-blue-50/60 border border-blue-200/80 hover:border-blue-400 focus:bg-white focus:border-blue-500 focus:outline-none rounded text-right transition-colors"
                         title="Click to edit package version"
                       />
                     </div>
@@ -418,7 +418,7 @@
 
                   <!-- Grouped Category -->
                   <div v-else>
-                    <div class="px-5 py-1.5 bg-slate-50/50 text-[10.5px] font-semibold text-slate-500 border-b border-slate-100">
+                    <div class="px-5 py-1.5 bg-slate-50/60 text-[11px] font-bold text-slate-700 border-b border-slate-100">
                       {{ formatLabel(child.key) }}
                     </div>
 
@@ -428,13 +428,13 @@
                           <div
                             v-for="(v, k) in arrEl"
                             :key="k"
-                            class="grid grid-cols-12 items-center px-5 py-1.5 text-xs hover:bg-slate-50/50"
+                            class="grid grid-cols-12 items-center px-5 py-2 text-[12.5px] hover:bg-slate-50/50"
                           >
-                            <div class="col-span-4 pr-3 font-medium text-slate-500">{{ formatLabel(k) }}</div>
-                            <div class="col-span-8 font-mono text-slate-800">{{ v }}</div>
+                            <div class="col-span-4 pr-3 font-semibold text-slate-700">{{ formatLabel(k) }}</div>
+                            <div class="col-span-8 font-mono font-medium text-slate-900">{{ v }}</div>
                           </div>
                         </template>
-                        <div v-else class="px-5 py-1.5 font-mono text-[11px] text-slate-700 break-all flex items-center justify-between gap-2 hover:bg-slate-50/60 group">
+                        <div v-else class="px-5 py-2 font-mono text-xs font-medium text-slate-800 break-all flex items-center justify-between gap-2 hover:bg-slate-50/60 group">
                           <span>{{ arrEl }}</span>
                           <button
                             type="button"
