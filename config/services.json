@@ -31,8 +31,7 @@
       "default_database": "deloc_db",
       "default_port": 27017,
       "default_user": "mongo",
-      "image": "mongo:8.0",
-      "type": "docker"
+      "image": "mongo:8.0"
     },
     "version": "8.0"
   },
@@ -68,8 +67,7 @@
       "default_database": "deloc_db",
       "default_port": 5432,
       "default_user": "postgres",
-      "image": "postgres:17-alpine",
-      "type": "docker"
+      "image": "postgres:17-alpine"
     },
     "version": "17"
   }
